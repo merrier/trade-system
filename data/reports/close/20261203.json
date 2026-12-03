@@ -1,0 +1,1311 @@
+{
+  "id": "close-20261203-1796291952928",
+  "kind": "close",
+  "tradeDate": "20261203",
+  "dataAsOf": "2026-12-03T09:58:46.000Z",
+  "provider": "fuyao",
+  "warnings": [
+    "统计范围：全A股 5583 只，其中 5576 只当日有成交、7 只无成交；包含沪深主板、创业板、科创板和北交所（含ST），不含尚未上市股票。",
+    "另有 3 个代码缺少上市日期，未纳入统计：301661、920113、301639。",
+    "行业排行按同花顺行业指数涨跌幅排序；资金流、综合热度和开板次数未获取，不使用涨停池代算。行业指数按其实际成分范围统计。"
+  ],
+  "payload": {
+    "marketBreadth": {
+      "total": 5576,
+      "up": 3534,
+      "down": 1866,
+      "flat": 176,
+      "limitUp": 91,
+      "limitDown": 15,
+      "turnoverAmount": 1644281515352.8992
+    },
+    "industryPerformance": [
+      {
+        "name": "民爆用品",
+        "pctChange": 8.855312
+      },
+      {
+        "name": "氟化工",
+        "pctChange": 6.678594
+      },
+      {
+        "name": "横向通用软件",
+        "pctChange": 5.696807
+      },
+      {
+        "name": "其他化学原料",
+        "pctChange": 4.920656
+      },
+      {
+        "name": "无机盐",
+        "pctChange": 3.811897
+      },
+      {
+        "name": "煤化工",
+        "pctChange": 3.739467
+      },
+      {
+        "name": "钛白粉",
+        "pctChange": 3.522832
+      },
+      {
+        "name": "化学原料",
+        "pctChange": 3.505914
+      },
+      {
+        "name": "化学制品",
+        "pctChange": 3.062007
+      },
+      {
+        "name": "氮肥",
+        "pctChange": 3.050979
+      },
+      {
+        "name": "软件开发",
+        "pctChange": 3.036593
+      },
+      {
+        "name": "聚氨酯",
+        "pctChange": 3.036375
+      },
+      {
+        "name": "其他化学制品",
+        "pctChange": 2.940448
+      },
+      {
+        "name": "磷肥及磷化工",
+        "pctChange": 2.893343
+      },
+      {
+        "name": "海洋捕捞",
+        "pctChange": 2.816581
+      },
+      {
+        "name": "贵金属",
+        "pctChange": 2.752973
+      },
+      {
+        "name": "地面兵装",
+        "pctChange": 2.752547
+      },
+      {
+        "name": "鞋帽及其他",
+        "pctChange": 2.721346
+      },
+      {
+        "name": "涂料油墨",
+        "pctChange": 2.676279
+      },
+      {
+        "name": "大气治理",
+        "pctChange": 2.600464
+      },
+      {
+        "name": "电子化学品",
+        "pctChange": 2.591493
+      },
+      {
+        "name": "有机硅",
+        "pctChange": 2.492492
+      },
+      {
+        "name": "产业地产",
+        "pctChange": 2.438753
+      },
+      {
+        "name": "农药",
+        "pctChange": 2.306537
+      },
+      {
+        "name": "其他纤维",
+        "pctChange": 2.291887
+      },
+      {
+        "name": "饰品",
+        "pctChange": 2.210095
+      },
+      {
+        "name": "农化制品",
+        "pctChange": 2.182937
+      },
+      {
+        "name": "其他计算机设备",
+        "pctChange": 2.151634
+      },
+      {
+        "name": "计算机设备",
+        "pctChange": 2.105715
+      },
+      {
+        "name": "粘胶",
+        "pctChange": 2.069886
+      },
+      {
+        "name": "氯碱",
+        "pctChange": 2.038471
+      },
+      {
+        "name": "激光设备",
+        "pctChange": 2.032709
+      },
+      {
+        "name": "炭黑",
+        "pctChange": 2.003095
+      },
+      {
+        "name": "安防设备",
+        "pctChange": 1.999134
+      },
+      {
+        "name": "合成树脂",
+        "pctChange": 1.993501
+      },
+      {
+        "name": "其他黑色家电",
+        "pctChange": 1.984936
+      },
+      {
+        "name": "氨纶",
+        "pctChange": 1.954347
+      },
+      {
+        "name": "垂直应用软件",
+        "pctChange": 1.923667
+      },
+      {
+        "name": "农业综合",
+        "pctChange": 1.922807
+      },
+      {
+        "name": "印染",
+        "pctChange": 1.913454
+      },
+      {
+        "name": "服装家纺",
+        "pctChange": 1.838599
+      },
+      {
+        "name": "仪器仪表",
+        "pctChange": 1.813223
+      },
+      {
+        "name": "钼",
+        "pctChange": 1.807164
+      },
+      {
+        "name": "纯碱",
+        "pctChange": 1.802224
+      },
+      {
+        "name": "化学纤维",
+        "pctChange": 1.80203
+      },
+      {
+        "name": "铅锌",
+        "pctChange": 1.792901
+      },
+      {
+        "name": "纺织化学用品",
+        "pctChange": 1.723608
+      },
+      {
+        "name": "军工电子",
+        "pctChange": 1.71753
+      },
+      {
+        "name": "其他电池",
+        "pctChange": 1.674255
+      },
+      {
+        "name": "电池化学品",
+        "pctChange": 1.652173
+      },
+      {
+        "name": "服装",
+        "pctChange": 1.634269
+      },
+      {
+        "name": "通信工程及服务",
+        "pctChange": 1.624994
+      },
+      {
+        "name": "林业",
+        "pctChange": 1.615663
+      },
+      {
+        "name": "多元金融",
+        "pctChange": 1.608599
+      },
+      {
+        "name": "锂电专用设备",
+        "pctChange": 1.595313
+      },
+      {
+        "name": "成品家居",
+        "pctChange": 1.574508
+      },
+      {
+        "name": "黑色家电",
+        "pctChange": 1.549577
+      },
+      {
+        "name": "能源及重型设备",
+        "pctChange": 1.52716
+      },
+      {
+        "name": "公交",
+        "pctChange": 1.524987
+      },
+      {
+        "name": "通信终端及配件",
+        "pctChange": 1.508576
+      },
+      {
+        "name": "铜",
+        "pctChange": 1.483271
+      },
+      {
+        "name": "造纸",
+        "pctChange": 1.469842
+      },
+      {
+        "name": "镍",
+        "pctChange": 1.449962
+      },
+      {
+        "name": "体育",
+        "pctChange": 1.442168
+      },
+      {
+        "name": "改性塑料",
+        "pctChange": 1.435287
+      },
+      {
+        "name": "综合",
+        "pctChange": 1.408696
+      },
+      {
+        "name": "复合肥",
+        "pctChange": 1.394893
+      },
+      {
+        "name": "电池",
+        "pctChange": 1.353067
+      },
+      {
+        "name": "定制家居",
+        "pctChange": 1.339304
+      },
+      {
+        "name": "农用机械",
+        "pctChange": 1.33752
+      },
+      {
+        "name": "教育",
+        "pctChange": 1.336336
+      },
+      {
+        "name": "体外诊断",
+        "pctChange": 1.331618
+      },
+      {
+        "name": "电气自控设备",
+        "pctChange": 1.327044
+      },
+      {
+        "name": "磨具磨料",
+        "pctChange": 1.31938
+      },
+      {
+        "name": "锂",
+        "pctChange": 1.316598
+      },
+      {
+        "name": "橡胶制品",
+        "pctChange": 1.288109
+      },
+      {
+        "name": "汽车服务",
+        "pctChange": 1.281899
+      },
+      {
+        "name": "IT服务",
+        "pctChange": 1.234733
+      },
+      {
+        "name": "水产养殖",
+        "pctChange": 1.229275
+      },
+      {
+        "name": "风电整机",
+        "pctChange": 1.217798
+      },
+      {
+        "name": "工业金属",
+        "pctChange": 1.167937
+      },
+      {
+        "name": "热力",
+        "pctChange": 1.161868
+      },
+      {
+        "name": "面板",
+        "pctChange": 1.12676
+      },
+      {
+        "name": "制冷空调设备",
+        "pctChange": 1.111573
+      },
+      {
+        "name": "线缆部件及其他",
+        "pctChange": 1.102481
+      },
+      {
+        "name": "楼宇设备",
+        "pctChange": 1.102308
+      },
+      {
+        "name": "涤纶",
+        "pctChange": 1.10212
+      },
+      {
+        "name": "航天装备",
+        "pctChange": 1.095697
+      },
+      {
+        "name": "医疗设备",
+        "pctChange": 1.080778
+      },
+      {
+        "name": "工程咨询服务",
+        "pctChange": 1.075098
+      },
+      {
+        "name": "电网设备",
+        "pctChange": 1.070392
+      },
+      {
+        "name": "果蔬加工",
+        "pctChange": 1.059711
+      },
+      {
+        "name": "其他电子",
+        "pctChange": 1.058494
+      },
+      {
+        "name": "其他橡胶制品",
+        "pctChange": 1.020001
+      },
+      {
+        "name": "其他通信设备",
+        "pctChange": 1.008815
+      },
+      {
+        "name": "通信服务",
+        "pctChange": 1.006253
+      },
+      {
+        "name": "专业工程",
+        "pctChange": 1.005771
+      },
+      {
+        "name": "通信网络设备及器件",
+        "pctChange": 1.000758
+      },
+      {
+        "name": "辅料",
+        "pctChange": 0.999642
+      },
+      {
+        "name": "专用设备",
+        "pctChange": 0.999524
+      },
+      {
+        "name": "医疗器械",
+        "pctChange": 0.995645
+      },
+      {
+        "name": "通信设备",
+        "pctChange": 0.991442
+      },
+      {
+        "name": "包装",
+        "pctChange": 0.982422
+      },
+      {
+        "name": "包装印刷",
+        "pctChange": 0.97711
+      },
+      {
+        "name": "品牌消费电子",
+        "pctChange": 0.973185
+      },
+      {
+        "name": "个护用品",
+        "pctChange": 0.968121
+      },
+      {
+        "name": "小家电",
+        "pctChange": 0.957099
+      },
+      {
+        "name": "其他建材",
+        "pctChange": 0.911966
+      },
+      {
+        "name": "印刷",
+        "pctChange": 0.902876
+      },
+      {
+        "name": "轮胎轮毂",
+        "pctChange": 0.900543
+      },
+      {
+        "name": "人工景点",
+        "pctChange": 0.899072
+      },
+      {
+        "name": "其他家居用品",
+        "pctChange": 0.875259
+      },
+      {
+        "name": "输变电设备",
+        "pctChange": 0.874115
+      },
+      {
+        "name": "轨交设备",
+        "pctChange": 0.872111
+      },
+      {
+        "name": "印刷包装机械",
+        "pctChange": 0.868253
+      },
+      {
+        "name": "非金属材料",
+        "pctChange": 0.843773
+      },
+      {
+        "name": "其他通用设备",
+        "pctChange": 0.834443
+      },
+      {
+        "name": "宠物食品",
+        "pctChange": 0.820404
+      },
+      {
+        "name": "塑料制品",
+        "pctChange": 0.793634
+      },
+      {
+        "name": "家居用品",
+        "pctChange": 0.792055
+      },
+      {
+        "name": "风电设备",
+        "pctChange": 0.787561
+      },
+      {
+        "name": "家纺",
+        "pctChange": 0.778879
+      },
+      {
+        "name": "其他电源设备",
+        "pctChange": 0.777133
+      },
+      {
+        "name": "商用载货车",
+        "pctChange": 0.773989
+      },
+      {
+        "name": "贸易",
+        "pctChange": 0.757946
+      },
+      {
+        "name": "能源金属",
+        "pctChange": 0.755563
+      },
+      {
+        "name": "物流",
+        "pctChange": 0.754165
+      },
+      {
+        "name": "光伏辅材",
+        "pctChange": 0.750097
+      },
+      {
+        "name": "住宅开发",
+        "pctChange": 0.736405
+      },
+      {
+        "name": "其他专用设备",
+        "pctChange": 0.722069
+      },
+      {
+        "name": "通用设备",
+        "pctChange": 0.712933
+      },
+      {
+        "name": "医疗耗材",
+        "pctChange": 0.705797
+      },
+      {
+        "name": "肉鸡养殖",
+        "pctChange": 0.7051
+      },
+      {
+        "name": "铝",
+        "pctChange": 0.703334
+      },
+      {
+        "name": "军工装备",
+        "pctChange": 0.688972
+      },
+      {
+        "name": "风电零部件",
+        "pctChange": 0.688277
+      },
+      {
+        "name": "水务及水治理",
+        "pctChange": 0.683109
+      },
+      {
+        "name": "锂电池",
+        "pctChange": 0.681768
+      },
+      {
+        "name": "彩电",
+        "pctChange": 0.678909
+      },
+      {
+        "name": "房地产",
+        "pctChange": 0.673912
+      },
+      {
+        "name": "耐火材料",
+        "pctChange": 0.666614
+      },
+      {
+        "name": "电能综合服务",
+        "pctChange": 0.652425
+      },
+      {
+        "name": "硅料硅片",
+        "pctChange": 0.651961
+      },
+      {
+        "name": "商业物业经营",
+        "pctChange": 0.649747
+      },
+      {
+        "name": "建筑材料",
+        "pctChange": 0.646473
+      },
+      {
+        "name": "通信应用增值服务",
+        "pctChange": 0.637552
+      },
+      {
+        "name": "冶钢原料",
+        "pctChange": 0.633099
+      },
+      {
+        "name": "汽车电子电气系统",
+        "pctChange": 0.628307
+      },
+      {
+        "name": "分立器件",
+        "pctChange": 0.62344
+      },
+      {
+        "name": "水泥",
+        "pctChange": 0.608985
+      },
+      {
+        "name": "建筑装饰",
+        "pctChange": 0.603806
+      },
+      {
+        "name": "环境治理",
+        "pctChange": 0.598426
+      },
+      {
+        "name": "医药流通",
+        "pctChange": 0.591506
+      },
+      {
+        "name": "玻璃玻纤",
+        "pctChange": 0.57773
+      },
+      {
+        "name": "旅游零售",
+        "pctChange": 0.571264
+      },
+      {
+        "name": "石油加工",
+        "pctChange": 0.57047
+      },
+      {
+        "name": "酒店",
+        "pctChange": 0.561437
+      },
+      {
+        "name": "钾肥",
+        "pctChange": 0.531091
+      },
+      {
+        "name": "其他食品",
+        "pctChange": 0.512108
+      },
+      {
+        "name": "光学光电子",
+        "pctChange": 0.510816
+      },
+      {
+        "name": "固废治理",
+        "pctChange": 0.505172
+      },
+      {
+        "name": "光学元件",
+        "pctChange": 0.498579
+      },
+      {
+        "name": "装饰园林",
+        "pctChange": 0.488884
+      },
+      {
+        "name": "石油加工贸易",
+        "pctChange": 0.480698
+      },
+      {
+        "name": "其他汽车零部件",
+        "pctChange": 0.463384
+      },
+      {
+        "name": "医药商业",
+        "pctChange": 0.446226
+      },
+      {
+        "name": "餐饮",
+        "pctChange": 0.43574
+      },
+      {
+        "name": "汽车服务及其他",
+        "pctChange": 0.428579
+      },
+      {
+        "name": "汽车整车",
+        "pctChange": 0.425604
+      },
+      {
+        "name": "肉制品",
+        "pctChange": 0.418858
+      },
+      {
+        "name": "航空运输",
+        "pctChange": 0.416396
+      },
+      {
+        "name": "半导体材料",
+        "pctChange": 0.408347
+      },
+      {
+        "name": "其他社会服务",
+        "pctChange": 0.397274
+      },
+      {
+        "name": "旅游及酒店",
+        "pctChange": 0.392133
+      },
+      {
+        "name": "中药",
+        "pctChange": 0.385798
+      },
+      {
+        "name": "钢铁",
+        "pctChange": 0.380116
+      },
+      {
+        "name": "特钢",
+        "pctChange": 0.362249
+      },
+      {
+        "name": "其他小金属",
+        "pctChange": 0.361571
+      },
+      {
+        "name": "其他塑料制品",
+        "pctChange": 0.35989
+      },
+      {
+        "name": "旅游综合",
+        "pctChange": 0.342209
+      },
+      {
+        "name": "化学制剂",
+        "pctChange": 0.330708
+      },
+      {
+        "name": "纺织制造",
+        "pctChange": 0.330109
+      },
+      {
+        "name": "电信运营商",
+        "pctChange": 0.326532
+      },
+      {
+        "name": "棉纺",
+        "pctChange": 0.324841
+      },
+      {
+        "name": "广告营销",
+        "pctChange": 0.317687
+      },
+      {
+        "name": "专业服务",
+        "pctChange": 0.316893
+      },
+      {
+        "name": "其他酒类",
+        "pctChange": 0.312639
+      },
+      {
+        "name": "其他生物制品",
+        "pctChange": 0.304893
+      },
+      {
+        "name": "化学制药",
+        "pctChange": 0.29319
+      },
+      {
+        "name": "粮油加工",
+        "pctChange": 0.292534
+      },
+      {
+        "name": "食品及饲料添加剂",
+        "pctChange": 0.292482
+      },
+      {
+        "name": "普钢",
+        "pctChange": 0.274848
+      },
+      {
+        "name": "商用载客车",
+        "pctChange": 0.268896
+      },
+      {
+        "name": "空调",
+        "pctChange": 0.268363
+      },
+      {
+        "name": "城商行",
+        "pctChange": 0.266486
+      },
+      {
+        "name": "证券",
+        "pctChange": 0.261655
+      },
+      {
+        "name": "软饮料",
+        "pctChange": 0.260529
+      },
+      {
+        "name": "疫苗",
+        "pctChange": 0.259898
+      },
+      {
+        "name": "光伏设备",
+        "pctChange": 0.235999
+      },
+      {
+        "name": "农产品加工",
+        "pctChange": 0.225485
+      },
+      {
+        "name": "乘用车",
+        "pctChange": 0.225258
+      },
+      {
+        "name": "航海装备",
+        "pctChange": 0.213534
+      },
+      {
+        "name": "航空装备",
+        "pctChange": 0.207447
+      },
+      {
+        "name": "原料药",
+        "pctChange": 0.207374
+      },
+      {
+        "name": "机场航运",
+        "pctChange": 0.204102
+      },
+      {
+        "name": "生物制品",
+        "pctChange": 0.193246
+      },
+      {
+        "name": "光伏电池组件",
+        "pctChange": 0.19324
+      },
+      {
+        "name": "畜禽饲料",
+        "pctChange": 0.185353
+      },
+      {
+        "name": "电力",
+        "pctChange": 0.184136
+      },
+      {
+        "name": "文娱用品",
+        "pctChange": 0.167466
+      },
+      {
+        "name": "自然景点",
+        "pctChange": 0.149288
+      },
+      {
+        "name": "商业地产",
+        "pctChange": 0.134103
+      },
+      {
+        "name": "其他金属新材料",
+        "pctChange": 0.130189
+      },
+      {
+        "name": "逆变器",
+        "pctChange": 0.124772
+      },
+      {
+        "name": "其他种植业",
+        "pctChange": 0.124702
+      },
+      {
+        "name": "综合环境治理",
+        "pctChange": 0.11504
+      },
+      {
+        "name": "纺织服装设备",
+        "pctChange": 0.099177
+      },
+      {
+        "name": "汽车零部件",
+        "pctChange": 0.091478
+      },
+      {
+        "name": "自动化设备",
+        "pctChange": 0.086778
+      },
+      {
+        "name": "油品石化贸易",
+        "pctChange": 0.085686
+      },
+      {
+        "name": "工控设备",
+        "pctChange": 0.083924
+      },
+      {
+        "name": "家电零部件",
+        "pctChange": 0.075454
+      },
+      {
+        "name": "白色家电",
+        "pctChange": 0.07426
+      },
+      {
+        "name": "燃气",
+        "pctChange": 0.068737
+      },
+      {
+        "name": "调味发酵品",
+        "pctChange": 0.065361
+      },
+      {
+        "name": "种植业与林业",
+        "pctChange": 0.065109
+      },
+      {
+        "name": "食品加工制造",
+        "pctChange": 0.056752
+      },
+      {
+        "name": "医院",
+        "pctChange": 0.051575
+      },
+      {
+        "name": "其他运输设备",
+        "pctChange": 0.049341
+      },
+      {
+        "name": "基础建设",
+        "pctChange": 0.046728
+      },
+      {
+        "name": "其他养殖",
+        "pctChange": 0.043353
+      },
+      {
+        "name": "农商行",
+        "pctChange": 0.037605
+      },
+      {
+        "name": "银行",
+        "pctChange": 0.024174
+      },
+      {
+        "name": "美容护理",
+        "pctChange": 0.021859
+      },
+      {
+        "name": "股份制银行",
+        "pctChange": 0.011148
+      },
+      {
+        "name": "药店",
+        "pctChange": 0.010333
+      },
+      {
+        "name": "环保设备",
+        "pctChange": 0.00077972
+      },
+      {
+        "name": "养殖业",
+        "pctChange": -0.013485
+      },
+      {
+        "name": "铁路运输",
+        "pctChange": -0.030636
+      },
+      {
+        "name": "预加工食品",
+        "pctChange": -0.047363
+      },
+      {
+        "name": "冰洗",
+        "pctChange": -0.061841
+      },
+      {
+        "name": "管材",
+        "pctChange": -0.064564
+      },
+      {
+        "name": "金属制品",
+        "pctChange": -0.064773
+      },
+      {
+        "name": "LED",
+        "pctChange": -0.068793
+      },
+      {
+        "name": "其他农产品加工",
+        "pctChange": -0.069322
+      },
+      {
+        "name": "模拟芯片设计",
+        "pctChange": -0.072333
+      },
+      {
+        "name": "电机",
+        "pctChange": -0.077533
+      },
+      {
+        "name": "航运",
+        "pctChange": -0.07815
+      },
+      {
+        "name": "新能源发电",
+        "pctChange": -0.078201
+      },
+      {
+        "name": "火电",
+        "pctChange": -0.09129
+      },
+      {
+        "name": "小金属",
+        "pctChange": -0.098486
+      },
+      {
+        "name": "工程机械",
+        "pctChange": -0.101422
+      },
+      {
+        "name": "其他自动化设备",
+        "pctChange": -0.131438
+      },
+      {
+        "name": "公路铁路运输",
+        "pctChange": -0.133286
+      },
+      {
+        "name": "机场",
+        "pctChange": -0.135546
+      },
+      {
+        "name": "饮料制造",
+        "pctChange": -0.138656
+      },
+      {
+        "name": "瓷砖地板",
+        "pctChange": -0.149746
+      },
+      {
+        "name": "被动元件",
+        "pctChange": -0.151406
+      },
+      {
+        "name": "其他纺织",
+        "pctChange": -0.168523
+      },
+      {
+        "name": "煤炭开采",
+        "pctChange": -0.177573
+      },
+      {
+        "name": "油服工程",
+        "pctChange": -0.204022
+      },
+      {
+        "name": "粮食种植",
+        "pctChange": -0.205986
+      },
+      {
+        "name": "通信线缆及配套",
+        "pctChange": -0.222774
+      },
+      {
+        "name": "底盘与发动机系统",
+        "pctChange": -0.256308
+      },
+      {
+        "name": "休闲食品",
+        "pctChange": -0.256865
+      },
+      {
+        "name": "互联网电商",
+        "pctChange": -0.291678
+      },
+      {
+        "name": "消费电子",
+        "pctChange": -0.307544
+      },
+      {
+        "name": "膜材料",
+        "pctChange": -0.30837
+      },
+      {
+        "name": "水产饲料",
+        "pctChange": -0.316123
+      },
+      {
+        "name": "血液制品",
+        "pctChange": -0.329799
+      },
+      {
+        "name": "零售",
+        "pctChange": -0.33274
+      },
+      {
+        "name": "化妆品",
+        "pctChange": -0.348222
+      },
+      {
+        "name": "港口航运",
+        "pctChange": -0.349331
+      },
+      {
+        "name": "生猪养殖",
+        "pctChange": -0.352599
+      },
+      {
+        "name": "车身附件及饰件",
+        "pctChange": -0.362951
+      },
+      {
+        "name": "煤炭开采加工",
+        "pctChange": -0.386444
+      },
+      {
+        "name": "半导体",
+        "pctChange": -0.386559
+      },
+      {
+        "name": "医疗服务",
+        "pctChange": -0.392468
+      },
+      {
+        "name": "油气开采及服务",
+        "pctChange": -0.41411
+      },
+      {
+        "name": "啤酒",
+        "pctChange": -0.439344
+      },
+      {
+        "name": "水电",
+        "pctChange": -0.443186
+      },
+      {
+        "name": "半导体设备",
+        "pctChange": -0.451618
+      },
+      {
+        "name": "消费电子零部件及组装",
+        "pctChange": -0.473292
+      },
+      {
+        "name": "乳品",
+        "pctChange": -0.476017
+      },
+      {
+        "name": "专业连锁",
+        "pctChange": -0.480148
+      },
+      {
+        "name": "其他医疗服务",
+        "pctChange": -0.54978
+      },
+      {
+        "name": "文化传媒",
+        "pctChange": -0.566573
+      },
+      {
+        "name": "电视广播",
+        "pctChange": -0.567849
+      },
+      {
+        "name": "保险",
+        "pctChange": -0.58558
+      },
+      {
+        "name": "医疗研发外包",
+        "pctChange": -0.596896
+      },
+      {
+        "name": "白酒",
+        "pctChange": -0.619742
+      },
+      {
+        "name": "港口",
+        "pctChange": -0.652384
+      },
+      {
+        "name": "高速公路",
+        "pctChange": -0.661555
+      },
+      {
+        "name": "国有大型银行",
+        "pctChange": -0.665133
+      },
+      {
+        "name": "房地产服务",
+        "pctChange": -0.692584
+      },
+      {
+        "name": "油气开采",
+        "pctChange": -0.702941
+      },
+      {
+        "name": "机器人",
+        "pctChange": -0.714635
+      },
+      {
+        "name": "游戏",
+        "pctChange": -0.719611
+      },
+      {
+        "name": "钨",
+        "pctChange": -0.746383
+      },
+      {
+        "name": "数字芯片设计",
+        "pctChange": -0.756227
+      },
+      {
+        "name": "厨卫电器",
+        "pctChange": -0.80581
+      },
+      {
+        "name": "出版",
+        "pctChange": -0.834827
+      },
+      {
+        "name": "百货零售",
+        "pctChange": -0.854886
+      },
+      {
+        "name": "金属新材料",
+        "pctChange": -0.87181
+      },
+      {
+        "name": "光伏加工设备",
+        "pctChange": -0.917075
+      },
+      {
+        "name": "机床工具",
+        "pctChange": -0.917669
+      },
+      {
+        "name": "集成电路制造",
+        "pctChange": -1.015388
+      },
+      {
+        "name": "动物保健",
+        "pctChange": -1.09931
+      },
+      {
+        "name": "元件",
+        "pctChange": -1.120049
+      },
+      {
+        "name": "医疗美容",
+        "pctChange": -1.254205
+      },
+      {
+        "name": "种子生产",
+        "pctChange": -1.266811
+      },
+      {
+        "name": "房屋建设",
+        "pctChange": -1.312442
+      },
+      {
+        "name": "钴",
+        "pctChange": -1.434924
+      },
+      {
+        "name": "印制电路板",
+        "pctChange": -1.449791
+      },
+      {
+        "name": "焦炭加工",
+        "pctChange": -1.597842
+      },
+      {
+        "name": "数字媒体",
+        "pctChange": -1.643625
+      },
+      {
+        "name": "磁性材料",
+        "pctChange": -2.141029
+      },
+      {
+        "name": "影视院线",
+        "pctChange": -2.198874
+      },
+      {
+        "name": "集成电路封测",
+        "pctChange": -2.202586
+      },
+      {
+        "name": "稀土",
+        "pctChange": -3.065111
+      }
+    ],
+    "limitUps": [],
+    "sectors": [],
+    "recommendations": []
+  },
+  "analysis": "20261203 全A股收盘统计：有成交股票 5576 只，上涨 3534 只，下跌 1866 只，平盘 176 只。行业排行使用指数涨跌幅。",
+  "pushMessage": "# A股收盘复盘 20261203\n\n**数据源**：fuyao  \n**生成时间**：2026-12-03T09:59:12.928Z\n\n## 核心摘要\n20261203 全A股收盘统计：有成交股票 5576 只，上涨 3534 只，下跌 1866 只，平盘 176 只。行业排行使用指数涨跌幅。\n\n## 市场概览\n- 上涨 3534 家，下跌 1866 家，平盘 176 家\n- 涨停 91 家，跌停 15 家，成交额 16442.82 亿\n\n## 连板梯队\n- 暂无涨停梯队数据。\n\n## 行业指数涨跌幅\n- **民爆用品**：+8.86%\n- **氟化工**：+6.68%\n- **横向通用软件**：+5.7%\n- **其他化学原料**：+4.92%\n- **无机盐**：+3.81%\n- **煤化工**：+3.74%\n- **钛白粉**：+3.52%\n- **化学原料**：+3.51%\n\n## 数据提示\n- 统计范围：全A股 5583 只，其中 5576 只当日有成交、7 只无成交；包含沪深主板、创业板、科创板和北交所（含ST），不含尚未上市股票。\n- 另有 3 个代码缺少上市日期，未纳入统计：301661、920113、301639。\n- 行业排行按同花顺行业指数涨跌幅排序；资金流、综合热度和开板次数未获取，不使用涨停池代算。行业指数按其实际成分范围统计。",
+  "generatedAt": "2026-12-03T09:59:12.928Z"
+}
