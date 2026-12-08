@@ -1,16 +1,16 @@
 {
-  "id": "intraday-selection-20261208-1796674605171",
+  "id": "intraday-selection-20261209-1796756924511",
   "kind": "intraday-selection",
-  "tradeDate": "20261208",
-  "dataAsOf": "2026-12-07T20:16:45.171Z",
-  "generatedAt": "2026-12-07T20:16:45.171Z",
+  "tradeDate": "20261209",
+  "dataAsOf": "2026-12-08T19:08:44.510Z",
+  "generatedAt": "2026-12-08T19:08:44.510Z",
   "provider": "fuyao",
   "warnings": [
     "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。",
     "Feishu webhook 推送失败：HTTP 403: 服务已下线"
   ],
   "analysis": "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。",
-  "pushMessage": "20261208 沿五日线阴线回调策略\n\n状态：失败\n\n任务检查时间：2026/12/8 04:16:45\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\nhttps://merrier.wang/trade-system/",
+  "pushMessage": "20261209 沿五日线阴线回调策略\n\n状态：失败\n\n任务检查时间：2026/12/9 03:08:44\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\nhttps://merrier.wang/trade-system/",
   "payload": {
     "runStatus": "failed",
     "strategy": {
@@ -81,7 +81,7 @@
       },
       "warnings": [],
       "unsupported": [],
-      "compiledAt": "2026-12-07T20:16:45.171Z",
+      "compiledAt": "2026-12-08T19:08:44.510Z",
       "engine": "local"
     },
     "recommendations": [],
