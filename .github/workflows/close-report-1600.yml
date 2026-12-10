@@ -34,11 +34,19 @@ jobs:
         run: npm install --no-package-lock
       - name: Check A-share trading calendar
         id: calendar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/contents/data/reports/close/latest.json?ref=main" --jq .content | base64 -d | jq -r .tradeDate)
+            export LAST_PUBLISHED="$latest"
+          fi
           node --import tsx --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
           import { scheduledCloseDay, tradingDayDecision } from './src/data/tradingCalendar.ts';
           const day = process.env.GITHUB_EVENT_NAME === "schedule" ? scheduledCloseDay() : tradingDayDecision();
-          console.log(`trading=${day.isTradingDay}`);
+          const published = process.env.LAST_PUBLISHED >= day.tradeDate;
+          if (published) console.error('Close already published for', day.tradeDate);
+          console.log(`trading=${day.isTradingDay && !published}`);
           console.log(`date=${day.tradeDate}`);
           JS
       - name: Validate code

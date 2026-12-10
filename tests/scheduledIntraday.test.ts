@@ -37,6 +37,12 @@ it("uses dated Fuyao snapshots and rejects missing quotes without a cached fallb
     const result = await strictIntradaySnapshot("20260929", bars);
     expect(result.stocks[0].volumeRatio).toBeCloseTo(240 / 231);
     expect(result.dataAsOf).toBe(new Date().toISOString());
+    vi.mocked(preparation.mainStockCatalog).mockResolvedValue([
+      { ticker: "600185", name: "停牌缺日", list_date: null },
+      { ticker: "600000", name: "浦发银行", list_date: null }
+    ]);
+    const verified = await strictIntradaySnapshot("20260929", bars, new Set(["600185"]));
+    expect(verified.stocks.map(stock => stock.code)).toEqual(["600000"]);
     source.mockResolvedValue({ timestamp: Date.now(), total: 0, item: [] });
     await expect(strictIntradaySnapshot("20260929", bars)).rejects.toThrow("缺少实时行情");
     source.mockResolvedValue({ timestamp: Date.parse("2026-09-28T14:51:00+08:00"), total: 1, item: [quote] });

@@ -36,7 +36,11 @@ export async function fuyao(endpoint: string, params: Record<string, string>) {
       nextRequestAt = Date.now() + 2000 * 2 ** attempt;
       continue;
     }
-    const body = response.status === 429 ? null : await response.json();
+    if (response.status >= 500 && attempt < 3) {
+      nextRequestAt = Date.now() + 2000 * 2 ** attempt;
+      continue;
+    }
+    const body = response.status === 429 || response.status >= 500 ? null : await response.json();
     if (response.status === 429 || body?.code === 4001) {
       if (attempt === 3) throw new Error("Fuyao 持续限流，停止本轮并保留补齐进度");
       const header = response.headers.get("retry-after") ?? "0";
@@ -44,7 +48,7 @@ export async function fuyao(endpoint: string, params: Record<string, string>) {
       nextRequestAt = Date.now() + Math.max(60_000 * 2 ** attempt, Number.isFinite(retry) ? retry : 0);
       continue;
     }
-    if (!response.ok || body?.code !== 0 || !Array.isArray(body.data?.item)) throw new Error(`Fuyao ${endpoint} 请求失败`);
+    if (!response.ok || body?.code !== 0 || !Array.isArray(body.data?.item)) throw new Error(`Fuyao ${endpoint} 请求失败 HTTP ${response.status} code=${body?.code ?? "unknown"} ${params.thscode ?? ""}`);
     return body.data;
   }
   throw new Error("Fuyao 请求失败");
@@ -82,16 +86,30 @@ export async function atomicJson(file: string, value: unknown) {
   await fs.rename(`${file}.tmp`, file);
 }
 
-export async function prepareIntradayHistory(tradeDate: string) {
+export async function prepareIntradayHistory(tradeDate: string, catalog?: MainStock[]) {
   const dates = completeTradingWindow(tradeDate);
   const endDate = dates.at(-1)!;
-  const catalog = await mainStockCatalog();
+  catalog ??= await mainStockCatalog();
+  // Raw prices never enter this cache. Only use audited, dated absence evidence.
+  const audit = await fs.readFile("data/a-share/coverage.json", "utf8").then(JSON.parse).catch(() => null);
+  const unavailable = new Map<string, string>();
+  if (audit?.ready && audit.provider === "fuyao" && audit.adjustment === "none") {
+    for (const { code, date, reason } of audit.explained) {
+      if (dates.includes(date) && ["全天停牌", "尚未上市", "上市前"].includes(reason)) {
+        unavailable.set(code, `${date} ${reason}`);
+      }
+    }
+  }
   const coverage = { tradeDate, startDate: dates[0], endDate, total: catalog.length, complete: 0, codes: [] as string[], fetched: 0, excluded: [] as string[], missing: [] as string[], adjustment: "forward", volumeUnit: "lots", ready: false };
   await atomicJson(`${historyRoot}/coverage.json`, coverage);
   const stamp = (date: string) => String(Date.parse(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}T00:00:00+08:00`));
   for (const stock of catalog) {
     if (/ST|退/.test(stock.name) || (stock.list_date && stock.list_date.replaceAll("-", "") > dates[0])) {
       coverage.excluded.push(`${stock.ticker}:ST/退市标记或上市不足30个完整交易日`); continue;
+    }
+    const thscode = `${stock.ticker}.${stock.ticker.startsWith("6") ? "SH" : "SZ"}`;
+    if (unavailable.has(thscode)) {
+      coverage.excluded.push(`${stock.ticker}:${unavailable.get(thscode)}`); continue;
     }
     // The catalog may omit listing dates even for established stocks. A verified
     // full window proves coverage; missing sessions still fail below.
@@ -100,7 +118,7 @@ export async function prepareIntradayHistory(tradeDate: string) {
     try { stored = JSON.parse(await fs.readFile(file, "utf8")); } catch { /* First collection. */ }
     if (stored?.endDate === endDate && stored.adjustment === "forward" && stored.volumeUnit === "lots" && validateHistory(stored.bars, dates)) { coverage.complete++; coverage.codes.push(stock.ticker); continue; }
     // Refresh the affected stock's entire window so different forward-adjustment anchors never mix.
-    const data = await fuyao("/api/a-share/prices/historical", { thscode: `${stock.ticker}.${stock.ticker.startsWith("6") ? "SH" : "SZ"}`, interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate) });
+    const data = await fuyao("/api/a-share/prices/historical", { thscode, interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate) });
     const bars: DailyBar[] = data.item.map((row: Record<string, number>) => ({
       code: stock.ticker, name: stock.name, market: "main", tradeDate: currentShanghaiTradeDate(new Date(row.date_ms)),
       open: row.open_price, high: row.high_price, low: row.low_price, close: row.close_price,
@@ -115,14 +133,15 @@ export async function prepareIntradayHistory(tradeDate: string) {
     }
     if (coverage.fetched % 20 === 0) { await atomicJson(`${historyRoot}/coverage.json`, coverage); console.log(JSON.stringify({ complete: coverage.complete, fetched: coverage.fetched, missing: coverage.missing.length })); }
   }
-  coverage.ready = coverage.missing.length === 0;
+  coverage.ready = coverage.complete > 0 && coverage.missing.length === 0;
   await atomicJson(`${historyRoot}/coverage.json`, coverage);
   console.log(JSON.stringify(coverage));
+  if (!coverage.complete && !coverage.missing.length) throw new Error("没有可用的完整主板历史窗口");
   if (!coverage.ready) throw new Error(`日线校验失败：${coverage.missing.length} 只主板股票仍有无法解释的缺口`);
 }
 
-export async function readPreparedHistory(tradeDate: string): Promise<DailyBar[]> {
-  const coverage = JSON.parse(await fs.readFile(`${historyRoot}/coverage.json`, "utf8").catch(() => { throw new Error("未找到历史准备结果，请检查当天08:00的 GitHub 日线准备任务"); }));
+export async function readPreparedHistory(tradeDate: string) {
+  const coverage = JSON.parse(await fs.readFile(`${historyRoot}/coverage.json`, "utf8").catch(() => { throw new Error("未找到历史准备结果，请检查当天的 GitHub 日线准备任务"); }));
   const dates = completeTradingWindow(tradeDate);
   if (!coverage.ready || coverage.tradeDate !== tradeDate || coverage.endDate !== dates.at(-1)) throw new Error("近30个完整交易日日线尚未补齐或已过期");
   const bars: DailyBar[] = [];
@@ -132,5 +151,5 @@ export async function readPreparedHistory(tradeDate: string): Promise<DailyBar[]
     if (stored.endDate === coverage.endDate && stored.adjustment === "forward" && stored.volumeUnit === "lots" && validateHistory(stored.bars, dates)) bars.push(...stored.bars);
   }
   if (bars.length / 30 !== coverage.complete) throw new Error("历史文件与覆盖统计不一致");
-  return bars;
+  return { bars, excluded: new Set((coverage.excluded as string[]).map(item => item.split(":")[0])) };
 }

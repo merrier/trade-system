@@ -25,10 +25,10 @@ const report: ReportArtifact<IntradaySelectionReportPayload & { runStatus: strin
 };
 try {
   samplingMinutes(new Date(), day.tradeDate);
-  const bars = await readPreparedHistory(day.tradeDate);
-  const dataset = await strictIntradaySnapshot(day.tradeDate, bars);
+  const { bars, excluded } = await readPreparedHistory(day.tradeDate);
+  const dataset = await strictIntradaySnapshot(day.tradeDate, bars, excluded);
   report.dataAsOf = dataset.dataAsOf;
-  report.warnings = dataset.warnings;
+  report.warnings = [...dataset.warnings, `历史准备排除 ${excluded.size} 只 ST、退市标记或不足 30 个完整交易日的股票。`];
   report.payload.recommendations = rankStocks(dataset, report.payload.strategy.compiledDsl, "intraday", { dailyBars: bars }).slice(0, 5);
   report.payload.runStatus = "success";
   report.analysis = report.payload.recommendations.length ? `筛选完成，展示前${report.payload.recommendations.length}只。` : "数据校验通过，当前没有符合全部条件的股票。";
@@ -53,4 +53,4 @@ if (process.env.SKIP_REPORT_DELIVERY !== "true") {
   if (delivered.warnings.length > report.warnings.length) process.exitCode = 1;
 }
 if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `failed=${report.payload.runStatus !== "success" || !!process.exitCode}\n`);
-console.log(JSON.stringify({ tradeDate: report.tradeDate, status: report.payload.runStatus, count: report.payload.recommendations.length }));
+console.log(JSON.stringify({ tradeDate: report.tradeDate, status: report.payload.runStatus, analysis: report.analysis, count: report.payload.recommendations.length }));

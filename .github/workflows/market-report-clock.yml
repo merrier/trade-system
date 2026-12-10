@@ -1,0 +1,52 @@
+name: Check Shanghai report windows
+
+on:
+  schedule:
+    # A queued cron can arrive hours late. Use actual Shanghai time on the runner.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency: market-report-clock
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TZ: Asia/Shanghai
+    steps:
+      - name: Dispatch once per session, retry failed preparation or close
+        run: |
+          if (( $(date +%u) > 5 )); then exit 0; fi
+          now=$((10#$(date +%H%M)))
+          workflow=intraday-selection-1450.yml
+          args=()
+          if (( now >= 400 && now < 1200 )); then
+            mode=prepare
+          elif (( now >= 1315 && now < 1456 )); then
+            mode=report
+          elif (( now >= 1600 )); then
+            mode=close
+            workflow=close-report-1600.yml
+          else
+            echo "Outside report windows"
+            exit 0
+          fi
+          since=$(date -u -d "$(date +%F) 00:00 +0800" +%FT%TZ)
+          if [[ "$mode" == close ]]; then
+            since=$(date -u -d "$(date +%F) 16:00 +0800" +%FT%TZ)
+          else
+            args=(-f mode="$mode" -f skip_delivery=true)
+          fi
+          runs=$(gh run list -w "$workflow" -b dev --created ">=$since" --json displayTitle,status,conclusion)
+          if jq -e --arg mode "$mode" 'any(.[]; ($mode == "close" or .displayTitle == ("Intraday " + $mode)) and (.status != "completed" or .conclusion == "success"))' <<< "$runs"; then
+            echo "$mode already running or completed"
+            exit 0
+          fi
+          gh workflow run "$workflow" --ref dev "${args[@]}"

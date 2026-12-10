@@ -85,3 +85,28 @@ it.each([429, 4001])("preserves bounded rate-limit backoff for %s", async (statu
   expect(source).toHaveBeenCalledTimes(4);
   expect(vi.mocked(delay).mock.calls.slice(-3).map(([ms]) => ms)).toEqual([120000, 120000, 240000]);
 });
+
+it("uses only verified absences inside the window and never borrows unadjusted prices", async () => {
+  const source = vi.fn();
+  vi.stubGlobal("fetch", source);
+  vi.mocked(fs.readFile).mockResolvedValueOnce(JSON.stringify({
+    ready: true, provider: "fuyao", adjustment: "none", explained: [
+      { code: "600185.SH", date: dates[2], reason: "全天停牌" },
+      { code: "600000.SH", date: "20260101", reason: "全天停牌" }
+    ]
+  }));
+  source.mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: { item: rows } })));
+  const catalog = [{ ticker: "600185", name: "A", list_date: null }, { ticker: "600000", name: "B", list_date: null }];
+  await prepareIntradayHistory(tradeDate, catalog);
+  expect(source).toHaveBeenCalledTimes(1);
+  expect(String(source.mock.calls[0][0])).toContain("adjust=forward");
+  expect(coverage()).toMatchObject({ complete: 1, ready: true, codes: ["600000"], excluded: [`600185:${dates[2]} 全天停牌`] });
+});
+
+it("retries a transient non-JSON upstream gateway error", async () => {
+  const source = vi.fn().mockResolvedValueOnce(new Response("Bad gateway", { status: 502 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: { item: rows } })));
+  vi.stubGlobal("fetch", source);
+  await expect(fuyao("/api/a-share/prices/historical", {})).resolves.toMatchObject({ item: rows });
+  expect(source).toHaveBeenCalledTimes(2);
+});

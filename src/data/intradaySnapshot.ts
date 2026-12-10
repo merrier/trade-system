@@ -15,7 +15,7 @@ export function measuredVolumeRatio(volume: number, bars: DailyBar[], minutes: n
   return volume / (average * minutes / 240);
 }
 
-export async function strictIntradaySnapshot(tradeDate: string, bars: DailyBar[]): Promise<MarketDataset> {
+export async function strictIntradaySnapshot(tradeDate: string, bars: DailyBar[], excluded = new Set<string>()): Promise<MarketDataset> {
   samplingMinutes(new Date(), tradeDate);
   const catalog = await mainStockCatalog();
   const histories = new Map<string, DailyBar[]>();
@@ -33,17 +33,19 @@ export async function strictIntradaySnapshot(tradeDate: string, bars: DailyBar[]
     if (!page.item.length || offset >= 90000) throw new Error("行情分页不完整");
   }
   const stocks: StockSnapshot[] = [];
+  const startDate = completeTradingWindow(tradeDate)[0];
   for (const stock of catalog) {
-    if (/ST|退/.test(stock.name)) continue;
+    if (excluded.has(stock.ticker) || /ST|退/.test(stock.name) || (stock.list_date && stock.list_date.replaceAll("-", "") > startDate)) continue;
     const row = quotes.get(stock.ticker);
     if (!row) throw new Error(`${stock.ticker} 缺少实时行情`);
     const close = Number(row.last_price), open = Number(row.open_price), high = Number(row.high_price), low = Number(row.low_price);
     const volume = Number(row.volume) / 100, amount = Number(row.turnover), previous = Number(row.prev_price);
     if (volume === 0 && amount === 0) continue;
     if (![close, open, high, low, volume, amount, previous].every(Number.isFinite) || low <= 0 || volume <= 0 || amount <= 0 || previous <= 0 || high < Math.max(open, close) || low > Math.min(open, close)) throw new Error(`${stock.ticker} 实时OHLC或成交量额无效`);
-    const listedDays = Math.floor((Date.now() - Date.parse(stock.list_date ?? "")) / 86400000);
-    if (!Number.isFinite(listedDays)) throw new Error(`${stock.ticker} 上市日期缺失`);
-    if (listedDays < 20 || close <= 5 || stock.list_date!.replaceAll("-", "") > completeTradingWindow(tradeDate)[0]) continue;
+    // A validated 30-session window proves the minimum age even without a listing date.
+    const listedDays = stock.list_date ? Math.floor((Date.now() - Date.parse(stock.list_date)) / 86400000) : histories.get(stock.ticker)?.length;
+    if (listedDays === undefined || !Number.isFinite(listedDays)) throw new Error(`${stock.ticker} 上市日期缺失`);
+    if (listedDays < 20 || close <= 5) continue;
     const history = histories.get(stock.ticker);
     if (!history) throw new Error(`${stock.ticker} 缺少完整历史窗口`);
     if (Math.abs(history.at(-1)!.close - previous) > Math.max(0.02, previous * 0.005)) throw new Error(`${stock.ticker} 历史前复权价格与实时昨收不一致`);

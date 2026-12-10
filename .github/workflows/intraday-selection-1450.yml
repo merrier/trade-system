@@ -1,10 +1,8 @@
 name: Publish 14:50 intraday selection
 
+run-name: Intraday ${{ inputs.mode }}
+
 on:
-  schedule:
-    # Asia/Shanghai: prepare at 08:00, sample at 14:50. Schedules may be delayed.
-    - cron: "0 0 * * 1-5"
-    - cron: "50 6 * * 1-5"
   workflow_dispatch:
     inputs:
       mode:
@@ -22,7 +20,7 @@ permissions:
   pages: write
 
 concurrency:
-  group: intraday-${{ github.event.schedule || inputs.mode }}
+  group: intraday-${{ inputs.mode }}
   cancel-in-progress: false
 
 jobs:
@@ -31,10 +29,10 @@ jobs:
     timeout-minutes: 240
     env:
       FUYAO_API_KEY: ${{ secrets.FUYAO_API_KEY }}
-      SKIP_REPORT_DELIVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_delivery && 'true' || 'false' }}
+      SKIP_REPORT_DELIVERY: ${{ inputs.skip_delivery && 'true' || 'false' }}
       HERMES_ANALYSIS_COMMAND: ""
-      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-      FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+      FEISHU_WEBHOOK_URL: ${{ !inputs.skip_delivery && secrets.FEISHU_WEBHOOK_URL || '' }}
+      FEISHU_WEBHOOK_SECRET: ${{ !inputs.skip_delivery && secrets.FEISHU_WEBHOOK_SECRET || '' }}
       FEISHU_WEBHOOK_MODE: ${{ vars.FEISHU_WEBHOOK_MODE }}
       FEISHU_WEBHOOK_KEYWORD: ${{ vars.FEISHU_WEBHOOK_KEYWORD }}
     steps:
@@ -49,7 +47,7 @@ jobs:
       - name: Calendar and mode
         id: plan
         env:
-          RUN_MODE: ${{ inputs.mode || (github.event.schedule == '0 0 * * 1-5' && 'prepare' || 'report') }}
+          RUN_MODE: ${{ inputs.mode }}
         run: |
           node --import tsx --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
           import { tradingDayDecision } from './src/data/tradingCalendar.ts';
@@ -60,12 +58,41 @@ jobs:
           JS
       - name: Generate client
         run: npm run prisma:generate
+      - name: Restore verified evidence for suspensions and new listings
+        if: steps.plan.outputs.mode != 'report'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/a-share/*.json
+            data/a-share/a-share-daily-unadjusted.parquet
+            data/a-share/raw-progress.parquet
+          key: a-share-raw-v1-${{ github.run_id }}
+          restore-keys: a-share-raw-v1-
       - name: Validate migration
         if: steps.plan.outputs.mode == 'validate'
         run: |
           npm run lint
           npm test
           npm run build
+      - name: Check live forward-adjusted history without publishing or saving the sample cache
+        if: steps.plan.outputs.mode == 'validate'
+        run: |
+          node --import tsx --input-type=module - <<'JS'
+          import { mainStockCatalog, prepareIntradayHistory, readPreparedHistory } from './src/data/intradayPreparation.ts';
+          const catalog = await mainStockCatalog();
+          const sample = catalog.filter(s => ['600000', '600519', '000001'].includes(s.ticker));
+          if (sample.length !== 3) throw new Error('Missing validation stocks');
+          const date = '${{ steps.plan.outputs.date }}';
+          await prepareIntradayHistory(date, sample);
+          const { bars } = await readPreparedHistory(date);
+          console.log('Verified forward-adjusted bars:', bars.length);
+          JS
+      - name: Wait until 14:45 Shanghai before restoring the prepared cache
+        if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'
+        run: |
+          target=$(TZ=Asia/Shanghai date -d 'today 14:45' +%s)
+          wait=$((target - $(date +%s)))
+          if (( wait > 0 && wait <= 5400 )); then sleep "$wait"; fi
       - uses: actions/cache/restore@v4
         if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode != 'validate'
         with:
@@ -89,7 +116,11 @@ jobs:
         id: selection
         if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'
         continue-on-error: true
-        run: node --import tsx src/jobs/scheduledIntraday.ts
+        run: |
+          target=$(TZ=Asia/Shanghai date -d 'today 14:50' +%s)
+          wait=$((target - $(date +%s)))
+          if (( wait > 0 && wait <= 300 )); then sleep "$wait"; fi
+          node --import tsx src/jobs/scheduledIntraday.ts
       - uses: actions/upload-artifact@v4
         if: always() && steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode != 'validate'
         with:
