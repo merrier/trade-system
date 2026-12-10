@@ -67,7 +67,7 @@ def main() -> int:
       if failures:
           warnings.append(f"mootdx failed for {len(failures)} stocks; first failures: {'; '.join(failures[:8])}")
       if not bars:
-          raise RuntimeError("mootdx returned no daily bars")
+          raise RuntimeError(f"mootdx returned no daily bars: {failures[:3]}")
 
       bars.sort(key=lambda item: (item["tradeDate"], item["code"]))
       trade_dates = sorted({item["tradeDate"] for item in bars})

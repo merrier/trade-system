@@ -38,11 +38,23 @@ jobs:
           corepack prepare yarn@1.22.22 --activate
           yarn install --non-interactive --no-lockfile
 
+      # mootdx 0.11.7 bestip calls asyncio.get_event_loop() without creating a loop.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install Python data dependencies
-        run: python3 -m pip install --user mootdx pandas
+        run: python3 -m pip install mootdx==0.11.7 pandas==2.3.3
 
       - name: Select Mootdx best server
-        run: python3 -m mootdx bestip
+        run: |
+          python3 -m mootdx bestip
+          python3 - <<'PYTHON'
+          import json, pathlib
+          hq = json.loads((pathlib.Path.home() / ".mootdx/config.json").read_text())["BESTIP"]["HQ"]
+          if not hq:
+              raise SystemExit("Mootdx bestip found no reachable HQ server")
+          PYTHON
 
       - name: Generate Prisma client
         run: yarn prisma:generate
