@@ -52,6 +52,12 @@ export function currentShanghaiTradeDate(now = new Date()): string {
   return `${value("year")}${value("month")}${value("day")}`;
 }
 
+// A delayed 16:00 schedule still belongs to the previous calendar day until
+// the next scheduled close. Do not roll holidays back to an older session.
+export function scheduledCloseDay(now = new Date()): TradingDayDecision {
+  return tradingDayDecision(undefined, new Date(now.getTime() - 16 * 3600_000));
+}
+
 export function normalizeTradeDate(value?: string): string {
   if (!value) return currentShanghaiTradeDate();
   const digits = value.replaceAll("-", "").trim();

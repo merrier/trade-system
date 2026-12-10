@@ -36,8 +36,8 @@ jobs:
         id: calendar
         run: |
           node --import tsx --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
-          import { tradingDayDecision } from './src/data/tradingCalendar.ts';
-          const day = tradingDayDecision();
+          import { scheduledCloseDay, tradingDayDecision } from './src/data/tradingCalendar.ts';
+          const day = process.env.GITHUB_EVENT_NAME === "schedule" ? scheduledCloseDay() : tradingDayDecision();
           console.log(`trading=${day.isTradingDay}`);
           console.log(`date=${day.tradeDate}`);
           JS
@@ -64,7 +64,7 @@ jobs:
         if: steps.calendar.outputs.trading == 'true'
         env:
           FUYAO_API_KEY: ${{ secrets.FUYAO_API_KEY }}
-        run: npm run reports:close -- --skip-delivery --skip-daily-bar-refresh
+        run: npm run reports:close -- --trade-date=${{ steps.calendar.outputs.date }} --skip-delivery --skip-daily-bar-refresh
       - name: Build website and preserve report files
         if: steps.calendar.outputs.trading == 'true'
         run: npm run build
