@@ -46,7 +46,7 @@ API 默认运行在 `http://localhost:8787`，Web 看板默认运行在 `http://
 - `Ingest Iwencai main board data`：北京时间工作日 16:40 运行，抓取问财主板全量行情，并把 `data/iwencai/main-board-*.json` 与 `cache/main-daily-bars.json` 提交回 `dev` 分支。
 - `Ingest Iwencai limit-up data`：北京时间工作日 16:45 运行，抓取问财涨停板数据，并把 `data/iwencai/limit-ups-*.json` 提交回 `dev` 分支。
 - `Ingest Iwencai dragon tiger data`：北京时间工作日 16:55 运行，抓取问财龙虎榜席位明细，并把 `data/iwencai/dragon-tiger-*.json` 提交回 `dev` 分支。
-- `Ingest Mootdx main daily bars`：北京时间工作日 17:05 运行，按问财主板股票池抓取最近 30 根日 K，并把 `data/mootdx/main-daily-bars-*.json` 与 `cache/main-daily-bars.json` 提交回 `dev` 分支。
+- `Ingest Mootdx main daily bars`：全 A 股日线任务结束后运行，按问财主板股票池抓取最近 30 根日 K。云端先实测沪深日线，通达信不可用时只接受同一窗口且已通过审计的 Fuyao 不复权日线。按实际来源保存快照到 `data/mootdx/` 或 `data/fuyao/`，并更新 `cache/main-daily-bars.json`。
 - `Enrich company context`：北京时间工作日 17:15 运行，参考 `a-stock-data` 记录的 F10/研报/题材/资金面能力方向，对涨停池股票补公司画像，并把 `data/company-context/*.json` 提交回 `dev` 分支。
 - `Send 14:50 intraday selection`：仅手动触发，运行所选分支，复用代码中的“沿五日线阴线回调”默认策略生成 14:50 主板盘中选股（默认跳过发送）；该任务只上传报告 artifact，不提交数据、不覆盖 `main`。
 
@@ -169,7 +169,7 @@ mootdx 主板日 K 抓取会读取最新的 `data/iwencai/main-board-YYYYMMDD.js
 - `cache/main-daily-bars.json`：主板最近 30 个交易日滑窗缓存。
 - `data/mootdx/main-daily-bars-YYYYMMDD.json`：mootdx 原始归一化日 K 快照。
 
-这份缓存用于后续讨论和实现“涨停倍量阴”等 K 线策略。mootdx 首次运行需要选择最快通达信服务器；云端 Action 会自动执行 `python3 -m mootdx bestip`。抓取过程设置了 socket 超时并输出批量进度，避免单个通达信连接长期挂住。
+这份缓存用于后续讨论和实现“涨停倍量阴”等 K 线策略。mootdx 首次运行需要选择最快通达信服务器；云端 Action 会用沪深两只股票的真实日 K 校验服务器和截止日。抓取过程设置了 socket 超时并输出批量进度，避免单个通达信连接长期挂住。
 
 tdx2db 可作为本地历史行情底座：先用通达信 `vipdoc` 日线包初始化 DuckDB，再把 `v_stock_qfq` 视图里的主板日 K 导出到本项目缓存。它适合补历史 K 线、前收盘、换手率和市值口径，不提供盘中实时价、涨停原因、龙虎榜或问财自然语言字段。
 

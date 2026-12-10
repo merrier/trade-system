@@ -57,6 +57,10 @@ def main() -> int:
                   bars.extend(future.result())
               except Exception as exc:
                   failures.append(f"{stock['code']} {stock['name']}: {type(exc).__name__}: {exc}")
+              if completed == 100 and not bars and os.environ.get("MAIN_BAR_DATES"):
+                  for pending in futures:
+                      pending.cancel()
+                  raise RuntimeError(f"First 100 Mootdx requests failed: {failures[:3]}")
               if completed == len(universe) or completed % 100 == 0:
                   print(
                       f"mootdx daily-bars progress: completed={completed}/{len(universe)} bars={len(bars)} failures={len(failures)}",

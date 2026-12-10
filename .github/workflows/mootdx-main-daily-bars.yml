@@ -1,9 +1,10 @@
 name: Ingest Mootdx main daily bars
 
 on:
-  schedule:
-    # 17:05 Asia/Shanghai on weekdays, after Iwencai universe refresh.
-    - cron: "5 9 * * 1-5"
+  workflow_run:
+    workflows: ["Collect and validate all A-share daily bars"]
+    branches: [dev]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,7 @@ concurrency:
 
 jobs:
   ingest:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: "file:../data/trade-system.db"
@@ -38,23 +40,32 @@ jobs:
           corepack prepare yarn@1.22.22 --activate
           yarn install --non-interactive --no-lockfile
 
-      # mootdx 0.11.7 bestip calls asyncio.get_event_loop() without creating a loop.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install Python data dependencies
-        run: python3 -m pip install mootdx==0.11.7 pandas==2.3.3
+        run: python3 -m pip install mootdx==0.11.7 -r python/requirements-daily.txt
 
-      - name: Select Mootdx best server
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/a-share/*.json
+            data/a-share/a-share-daily-unadjusted.parquet
+            data/a-share/raw-progress.parquet
+          key: a-share-raw-v1-${{ github.run_id }}
+          restore-keys: a-share-raw-v1-
+
+      - name: Select completed sessions
         run: |
-          python3 -m mootdx bestip
-          python3 - <<'PYTHON'
-          import json, pathlib
-          hq = json.loads((pathlib.Path.home() / ".mootdx/config.json").read_text())["BESTIP"]["HQ"]
-          if not hq:
-              raise SystemExit("Mootdx bestip found no reachable HQ server")
-          PYTHON
+          node --import tsx --input-type=module - <<'JS' >> "$GITHUB_ENV"
+          import { completeTradingWindow } from './src/data/intradayPreparation.ts';
+          import { scheduledCloseDay } from './src/data/tradingCalendar.ts';
+          const day = scheduledCloseDay();
+          const dates = completeTradingWindow(day.tradeDate);
+          if (day.isTradingDay) { dates.shift(); dates.push(day.tradeDate); }
+          console.log(`MAIN_BAR_DATES=${dates.join(',')}`);
+          JS
 
       - name: Generate Prisma client
         run: yarn prisma:generate
@@ -63,14 +74,19 @@ jobs:
         run: yarn db:init
 
       - name: Ingest Mootdx main daily bars
-        run: yarn ingest:mootdx-main-daily-bars -- --days=30 --concurrency=8
+        env:
+          MOOTDX_WORKER: python/ci_main_daily_bars.py
+        run: |
+          yarn ingest:mootdx-main-daily-bars -- --days=30 --concurrency=8
+          echo "SOURCE=$(jq -r .source cache/main-daily-bars.json)" >> "$GITHUB_ENV"
+          echo "SESSION=$(jq -r .tradeDate cache/main-daily-bars.json)" >> "$GITHUB_ENV"
 
       - name: Upload Mootdx daily bar artifact
         uses: actions/upload-artifact@v4
         with:
           name: mootdx-main-daily-bars
           path: |
-            data/mootdx/main-daily-bars-*.json
+            data/${{ env.SOURCE }}/main-daily-bars-${{ env.SESSION }}.json
             cache/main-daily-bars.json
           if-no-files-found: error
           retention-days: 90
@@ -79,11 +95,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/mootdx/main-daily-bars-*.json cache/main-daily-bars.json
+          git add -f data/${{ env.SOURCE }}/main-daily-bars-${{ env.SESSION }}.json cache/main-daily-bars.json
           if git diff --cached --quiet; then
             echo "No Mootdx daily bar changes to commit."
           else
-            git commit -m "data: update mootdx main daily bars $(date -u +%Y-%m-%d)"
+            git commit -m "data: update $SOURCE main daily bars $(date -u +%Y-%m-%d)"
             git pull --rebase origin dev
             git push origin HEAD:dev
           fi

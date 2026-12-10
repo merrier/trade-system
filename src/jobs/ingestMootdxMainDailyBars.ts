@@ -39,13 +39,17 @@ async function ingestMootdxMainDailyBars(config: IngestOptions) {
   const tradeDate = envelope.data.tradeDate ?? latestTradeDate(bars);
   if (!tradeDate) throw new Error("mootdx returned bars without tradeDate");
 
+  const provider = envelope.provider;
+  if (process.env.MAIN_BAR_DATES && tradeDate !== process.env.MAIN_BAR_DATES.split(",").at(-1)) {
+    throw new Error(`Unexpected ${provider} daily bar date: ${tradeDate}`);
+  }
   await persistBars(tradeDate, bars);
-  const previous = await readDailyBarCache(process.cwd());
-  const cache = mergeDailyBarCache(previous, bars, "mootdx", envelope.warnings, config.cacheWindowDays);
+  const previous = provider === "fuyao" ? null : await readDailyBarCache(process.cwd());
+  const cache = mergeDailyBarCache(previous, bars, provider, envelope.warnings, config.cacheWindowDays);
   await writeDailyBarCache(process.cwd(), cache);
 
-  const rawPath = await writeRawSnapshot(tradeDate, {
-    source: "mootdx",
+  const rawPath = await writeRawSnapshot(provider, tradeDate, {
+    source: provider,
     fetchedAt: new Date().toISOString(),
     ...envelope.data,
     warnings: envelope.warnings
@@ -53,7 +57,7 @@ async function ingestMootdxMainDailyBars(config: IngestOptions) {
 
   await prisma.dataProviderRun.create({
     data: {
-      provider: "mootdx",
+      provider,
       command: "ingest:mootdx-main-daily-bars",
       status: envelope.status,
       startedAt,
@@ -64,6 +68,7 @@ async function ingestMootdxMainDailyBars(config: IngestOptions) {
   });
 
   return {
+    provider,
     tradeDate,
     bars: bars.length,
     stocks: new Set(bars.map((bar) => bar.code)).size,
@@ -158,8 +163,8 @@ async function persistBars(tradeDate: string, bars: DailyBar[]) {
   }
 }
 
-async function writeRawSnapshot(tradeDate: string, payload: unknown) {
-  const filePath = path.join(process.cwd(), "data", "mootdx", `main-daily-bars-${tradeDate}.json`);
+async function writeRawSnapshot(provider: string, tradeDate: string, payload: unknown) {
+  const filePath = path.join(process.cwd(), "data", provider === "fuyao" ? "fuyao" : "mootdx", `main-daily-bars-${tradeDate}.json`);
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   return filePath;
