@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import { prepareIntradayHistory, readPreparedHistory } from "../data/intradayPreparation.js";
 import { strictIntradaySnapshot, samplingMinutes } from "../data/intradaySnapshot.js";
 import { tradingDayDecision } from "../data/tradingCalendar.js";
-import { createMa5PullbackStrategy, MA5_PULLBACK_PROMPT } from "../core/defaults.js";
+import { createMa5PullbackStrategy } from "../core/defaults.js";
+import { leaderMessage, leaderPrompt, leaderStrategy, selectLeaders } from "../core/leaderPullback.js";
 import { rankStocks } from "../core/scoring.js";
 import { deliverReport, writeReportArtifact } from "./reportArtifacts.js";
 import type { ReportArtifact, IntradaySelectionReportPayload } from "../shared/types.js";
@@ -21,7 +22,7 @@ const now = new Date().toISOString();
 const report: ReportArtifact<IntradaySelectionReportPayload & { runStatus: string }> = {
   id: `intraday-selection-${day.tradeDate}-${Date.now()}`, kind: "intraday-selection", tradeDate: day.tradeDate,
   dataAsOf: now, generatedAt: now, provider: "fuyao", warnings: [], analysis: "", pushMessage: "",
-  payload: { runStatus: "failed", strategy: { prompt: MA5_PULLBACK_PROMPT, compiledDsl: createMa5PullbackStrategy(), warnings: [], unsupported: [], compiledAt: now, engine: "local" }, recommendations: [], monitorPool: [], sectorFlowLeaders: [], factorLegend: {} }
+  payload: { runStatus: "failed", strategy: { prompt: leaderPrompt, compiledDsl: leaderStrategy(), warnings: [], unsupported: [], compiledAt: now, engine: "local" }, recommendations: [], monitorPool: [], sectorFlowLeaders: [], factorLegend: {} }
 };
 try {
   samplingMinutes(new Date(), day.tradeDate);
@@ -29,19 +30,25 @@ try {
   const dataset = await strictIntradaySnapshot(day.tradeDate, bars, excluded);
   report.dataAsOf = dataset.dataAsOf;
   report.warnings = [...dataset.warnings, `历史准备排除 ${excluded.size} 只 ST、退市标记或不足 30 个完整交易日的股票。`];
-  report.payload.recommendations = rankStocks(dataset, report.payload.strategy.compiledDsl, "intraday", { dailyBars: bars }).slice(0, 5);
+  const map = JSON.parse(await fs.readFile("data/main-board-industries.json", "utf8"));
+  if (!map.asOf || map.asOf >= day.tradeDate) throw new Error("行业快照日期不适用");
+  const result = selectLeaders(dataset, bars, map.industry);
+  report.warnings.push(`行业归属截至 ${map.asOf}，${result.missing} 只缺少分类，仅参与主板均值。`);
+  const original = rankStocks(dataset, createMa5PullbackStrategy(), "intraday", { dailyBars: bars }).slice(0, 5);
+  const overlap = original.filter(old => result.recommendations.some(item => item.code === old.code));
+  report.analysis = `强势回踩主选 ${result.main} 只，补充 ${result.extra} 只。原五日线策略仅作对照，前五与新名单重合 ${overlap.length} 只${overlap.length ? "（" + overlap.map(item => item.name).join("、") + "）" : ""}。`;
+  report.payload.recommendations = result.recommendations;
   report.payload.runStatus = "success";
-  report.analysis = report.payload.recommendations.length ? `筛选完成，展示前${report.payload.recommendations.length}只。` : "数据校验通过，当前没有符合全部条件的股票。";
 } catch (error) {
   report.analysis = `选股任务失败：${error instanceof Error ? error.message : String(error)}。本次未生成选股结果。`;
   report.warnings = [report.analysis];
 }
 report.pushMessage = [
-  `${day.tradeDate} 沿五日线阴线回调策略`,
+  `# ${day.tradeDate} 强势股尾盘回踩与止损计划`,
   `状态：${report.payload.runStatus === "success" ? "已完成" : "失败"}`,
   `${report.payload.runStatus === "success" ? "实际采样" : "任务检查"}时间：${new Date(report.dataAsOf).toLocaleString("zh-CN", { timeZone: "Asia/Shanghai" })}`,
   report.analysis,
-  ...report.payload.recommendations.map((item, i) => `${i + 1}. ${item.name}（${item.code}） ${item.score.toFixed(2)}\n${item.reasons.join("；")}`),
+  ...leaderMessage(report.payload.recommendations),
   ...report.warnings,
   "https://merrier.wang/trade-system/"
 ].join("\n\n");

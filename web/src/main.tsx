@@ -6,7 +6,7 @@ import { classifyTrend } from "../../src/shared/kline.js";
 import StockSearch from "./StockSearch.js";
 import { StockChartProvider, StockLink, StockText } from "./StockChartDialog.js";
 
-const INTRADAY_STRATEGY_NAME = "沿五日线阴线回调策略";
+const INTRADAY_STRATEGY_NAME = "强势股尾盘回踩";
 const StockKLineChart = React.lazy(() => import("./StockKLineChart.js").then((module) => ({ default: module.StockKLineChart })));
 const StockChartPanel = React.lazy(() => import("./StockKLineChart.js"));
 
@@ -341,14 +341,17 @@ function ReportPanel({ title, report }: { title: string; report?: ReportArtifact
 }
 
 const MA5_RULES = [
-  ["股票范围", "主板、非 ST、非停牌，排除上市不足 20 天"],
+  ["股票范围", "主板、非 ST、非停牌，有连续 30 个完整交易日历史"],
   ["价格与成交额", "股价 > 5 元；近 5 日日均成交额 > 3000 万；当天成交额 ≥ 3000 万"],
   ["均线趋势", "MA5 连续 3 日上行，且 MA5 > MA10 > MA20"],
   ["前期走势", "今天之前的 5 个完整交易日，收盘价均站在各自 MA5 上方"],
   ["今日形态", "采样时最新价低于开盘价，呈阴线；但仍在 MA5 上方，距离 0%～2%"],
-  ["回踩幅度", "今日最低价相对 MA5 在 −0.8%～+1.5%，允许短暂跌破后收回"],
-  ["今日涨跌幅", "−2%～+2.5%"],
-  ["波动限制", "近 5 日区间振幅 ≤ 15%，近 20 日 ≤ 35%"],
+  ["回踩幅度", "最低价不高于 MA5 的 101.5%，允许深踩后收回"],
+  ["今日涨跌幅", "−5%～+2.5%"],
+  ["波动限制", "近 5 日区间振幅 ≤ 40%，近 20 日 ≤ 80%"],
+  ["强行业", "剔除自身后，至少 5 家同行的平均涨幅高于主板均值"],
+  ["入选分组", "量比低于 1 取前五，另从强行业总榜前二取最高分的非缩量股一只"],
+  ["止损与延持", "次日仅 14:50 检查动态 MA5，低于其 98% 全卖。第 5 日尾盘盈利不足 10% 退出，达标则从当日收盘起检查持仓最高收盘总价值回撤，达到 15% 后下个可卖开盘退出。参考价按采样价估算，以实际收盘和买价重算。"],
   ["量能与形态", "量比 0.7～1.8；上影线比例 ≤ 3.5%，阴线实体跌幅不超过 3%"]
 ];
 
@@ -372,7 +375,7 @@ function IntradayStrategyPage({ report }: { report?: ReportArtifact }) {
 function IntradayReportPanel({ report }: { report?: ReportArtifact }) {
   if (!report) return <div className="empty">暂无「{INTRADAY_STRATEGY_NAME}」的 14:50 选股报告。</div>;
   if (report.payload?.runStatus === "failed") return <div className="empty">{report.tradeDate} · {report.analysis}</div>;
-  if (!report.payload?.strategy?.compiledDsl?.strategyTemplates?.includes("ma5_pullback")) {
+  if (!report.payload?.strategy?.prompt?.startsWith(INTRADAY_STRATEGY_NAME)) {
     return <div className="empty">当前最新报告属于其他策略，尚无「{INTRADAY_STRATEGY_NAME}」报告。</div>;
   }
   return (

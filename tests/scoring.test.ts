@@ -1,3 +1,4 @@
+import { leaderMessage, selectLeaders, stopReference } from "../src/core/leaderPullback.js";
 import { describe, expect, it } from "vitest";
 import { createDefaultStrategy, createLimitUpBearishPullbackStrategy, createLimitUpDoubleVolumeBearishStrategy, createLimitUpPullbackStrategy, createMa5PullbackStrategy } from "../src/core/defaults.js";
 import { rankSectors, rankStocks } from "../src/core/scoring.js";
@@ -449,3 +450,30 @@ function bearishPullbackBars(code: string, options: { pullbackLow?: number; curr
     return bar;
   });
 }
+
+describe("strong industry pullback", () => {
+  it("excludes equality at the next dynamic MA5 threshold and rounds down to a tradable cent", () => {
+    expect(stopReference([10, 10, 10, 10.2])).toBe(9.79);
+    expect(stopReference([10, 10, 10, 10.21])).toBe(9.8);
+  });
+
+  it("preserves five shrinking stocks and adds just the first eligible exception with an individual plan", () => {
+    const stocks = Array.from({ length: 9 }, (_, i) => ({
+      ...stock(String(600100 + i), "回踩" + i, 10.78, i < 2 ? 2_000_000_000 : 120_000_000),
+      pctChange: i === 8 ? -6 : -0.37, open: 10.82, high: 10.86, low: 10.32, volumeRatio: i < 2 ? 1 : 0.9999
+    }));
+    const dataset = { ...createSampleDataset("20260522"), stocks, sectors: [], limitUps: [], dragonTiger: [] };
+    const bars = stocks.flatMap(s => ma5PullbackBars(s.code).slice(0, -1));
+    const industries = Object.fromEntries(stocks.slice(0, 8).map(s => [s.code, "行业"]));
+    const result = selectLeaders(dataset, bars, industries);
+    expect(result).toMatchObject({ missing: 1, main: 5, extra: 1 });
+    expect(result.recommendations.map(s => s.code)).toEqual(["600100","600102","600103","600104","600105","600106"]);
+    const text = leaderMessage(result.recommendations).join("\n");
+    expect(text.match(/低于动态 MA5 × 98%/g)).toHaveLength(6);
+    expect(text.match(/回撤≥15%/g)).toHaveLength(6);
+    expect(JSON.stringify(result)).not.toContain("超过0.8%");
+    expect(() => selectLeaders(dataset, bars, {})).toThrow("行业映射");
+    stocks[8].pctChange = 3;
+    expect(selectLeaders(dataset, bars, industries).recommendations).toHaveLength(0);
+  });
+});

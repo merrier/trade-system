@@ -10,6 +10,7 @@ import type {
 } from "../shared/types.js";
 
 interface RankOptions {
+  limit?: number;
   dailyBars?: DailyBar[];
 }
 
@@ -35,7 +36,7 @@ export function rankStocks(dataset: MarketDataset, dsl: StrategyDsl, mode: "intr
     .filter((stock) => passesFilters(stock, dsl, limitUpByCode.get(stock.code), dailyBarsByCode.get(stock.code), dataset.tradeDate))
     .map((stock) => scoreStock(stock, dsl, limitUpByCode.get(stock.code), dragonByCode.get(stock.code), dataset.sectors, sectorScores, mode, dataset.dataAsOf, dailyBarsByCode.get(stock.code), dataset.tradeDate))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 50)
+    .slice(0, options.limit ?? 50)
     .map((item, index) => ({ ...item, rank: index + 1 }));
 }
 
