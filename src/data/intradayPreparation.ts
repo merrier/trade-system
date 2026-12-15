@@ -103,6 +103,7 @@ export async function prepareIntradayHistory(tradeDate: string, catalog?: MainSt
   const coverage = { tradeDate, startDate: dates[0], endDate, total: catalog.length, complete: 0, codes: [] as string[], fetched: 0, excluded: [] as string[], missing: [] as string[], adjustment: "forward", volumeUnit: "lots", ready: false };
   await atomicJson(`${historyRoot}/coverage.json`, coverage);
   const stamp = (date: string) => String(Date.parse(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}T00:00:00+08:00`));
+  const pending: { stock: MainStock; thscode: string; file: string; stored: unknown }[] = [];
   for (const stock of catalog) {
     if (/ST|退/.test(stock.name) || (stock.list_date && stock.list_date.replaceAll("-", "") > dates[0])) {
       coverage.excluded.push(`${stock.ticker}:ST/退市标记或上市不足30个完整交易日`); continue;
@@ -117,21 +118,31 @@ export async function prepareIntradayHistory(tradeDate: string, catalog?: MainSt
     let stored: { endDate: string; adjustment: string; volumeUnit: string; bars: DailyBar[] } | null = null;
     try { stored = JSON.parse(await fs.readFile(file, "utf8")); } catch { /* First collection. */ }
     if (stored?.endDate === endDate && stored.adjustment === "forward" && stored.volumeUnit === "lots" && validateHistory(stored.bars, dates)) { coverage.complete++; coverage.codes.push(stock.ticker); continue; }
-    // Refresh the affected stock's entire window so different forward-adjustment anchors never mix.
-    const data = await fuyao("/api/a-share/prices/historical", { thscode, interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate) });
-    const bars: DailyBar[] = data.item.map((row: Record<string, number>) => ({
-      code: stock.ticker, name: stock.name, market: "main", tradeDate: currentShanghaiTradeDate(new Date(row.date_ms)),
-      open: row.open_price, high: row.high_price, low: row.low_price, close: row.close_price,
-      volume: row.volume / 100, amount: row.turnover, pctChange: 0, turnoverRate: 0, provider: "fuyao"
-    })).filter((bar: DailyBar) => dates.includes(bar.tradeDate));
-    coverage.fetched++;
-    if (!validateHistory(bars, dates)) coverage.missing.push(`${stock.ticker}:日期/OHLC/成交量额不完整，未推定为停牌`);
-    else {
-      if (stored) await atomicJson(`${file}.bak`, stored);
-      await atomicJson(file, { endDate, adjustment: "forward", volumeUnit: "lots", bars });
-      coverage.complete++; coverage.codes.push(stock.ticker);
+    pending.push({ stock, thscode, file, stored });
+  }
+  for (let i = 0; i < pending.length; i += 10) {
+    const batch = pending.slice(i, i + 10);
+    const data = await fuyao("/api/a-share/prices/historical-batch", {
+      thscodes: batch.map(s => s.thscode).join(","), interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate)
+    });
+    if (data.adjust !== "forward" || data.interval !== "1d") throw new Error("批量日线复权基准或周期错误");
+    for (const { stock, thscode, file, stored } of batch) {
+      const rows = data.item.find((item: { thscode: string }) => item.thscode === thscode)?.item;
+      if (!Array.isArray(rows)) throw new Error(thscode + " 批量日线未返回");
+      const bars: DailyBar[] = rows.map((row: Record<string, number>): DailyBar => ({
+        code: stock.ticker, name: stock.name, market: "main", tradeDate: currentShanghaiTradeDate(new Date(row.date_ms)),
+        open: row.open_price, high: row.high_price, low: row.low_price, close: row.close_price,
+        volume: row.volume / 100, amount: row.turnover, pctChange: 0, turnoverRate: 0, provider: "fuyao"
+      })).filter((bar: DailyBar) => dates.includes(bar.tradeDate));
+      coverage.fetched++;
+      if (!validateHistory(bars, dates)) coverage.missing.push(`${stock.ticker}:日期/OHLC/成交量额不完整，未推定为停牌`);
+      else {
+        if (stored) await atomicJson(`${file}.bak`, stored);
+        await atomicJson(file, { endDate, adjustment: "forward", volumeUnit: "lots", bars });
+        coverage.complete++; coverage.codes.push(stock.ticker);
+      }
+      if (coverage.fetched % 20 === 0) { await atomicJson(`${historyRoot}/coverage.json`, coverage); console.log(JSON.stringify({ complete: coverage.complete, fetched: coverage.fetched, missing: coverage.missing.length })); }
     }
-    if (coverage.fetched % 20 === 0) { await atomicJson(`${historyRoot}/coverage.json`, coverage); console.log(JSON.stringify({ complete: coverage.complete, fetched: coverage.fetched, missing: coverage.missing.length })); }
   }
   coverage.ready = coverage.complete > 0 && coverage.missing.length === 0;
   await atomicJson(`${historyRoot}/coverage.json`, coverage);

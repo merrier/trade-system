@@ -21,10 +21,13 @@ beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => {});
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+function batchResponse(history = rows, adjust = "forward") {
+  return new Response(JSON.stringify({ code: 0, data: { adjust, interval: "1d", item: [{ thscode: "600000.SH", item: history }] } }));
+}
 function mockSource(history = rows) {
   const fetcher = vi.fn()
     .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: { item: [{ ticker: "600000", name: "浦发银行", list_date: null }] } })))
-    .mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: { item: history } })));
+    .mockResolvedValueOnce(batchResponse(history));
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
@@ -95,7 +98,7 @@ it("uses only verified absences inside the window and never borrows unadjusted p
       { code: "600000.SH", date: "20260101", reason: "全天停牌" }
     ]
   }));
-  source.mockResolvedValueOnce(new Response(JSON.stringify({ code: 0, data: { item: rows } })));
+  source.mockResolvedValueOnce(batchResponse());
   const catalog = [{ ticker: "600185", name: "A", list_date: null }, { ticker: "600000", name: "B", list_date: null }];
   await prepareIntradayHistory(tradeDate, catalog);
   expect(source).toHaveBeenCalledTimes(1);
@@ -109,4 +112,14 @@ it("retries a transient non-JSON upstream gateway error", async () => {
   vi.stubGlobal("fetch", source);
   await expect(fuyao("/api/a-share/prices/historical", {})).resolves.toMatchObject({ item: rows });
   expect(source).toHaveBeenCalledTimes(2);
+});
+
+it("rejects the wrong adjustment and never substitutes another stock in a batch", async () => {
+  const source = vi.fn().mockResolvedValueOnce(batchResponse(rows, "none")).mockResolvedValueOnce(batchResponse());
+  vi.stubGlobal("fetch", source);
+  const catalog = ["000001", "600000"].map(ticker => ({ ticker, name: ticker, list_date: null }));
+  await expect(prepareIntradayHistory(tradeDate, catalog)).rejects.toThrow("复权基准");
+  await expect(prepareIntradayHistory(tradeDate, catalog)).rejects.toThrow("000001.SZ");
+  expect(new URL(source.mock.calls[1][0]).searchParams.get("thscodes")).toBe("000001.SZ,600000.SH");
+  expect(coverage().ready).toBe(false);
 });

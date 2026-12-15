@@ -4,7 +4,29 @@ on:
   schedule:
     # A queued cron can arrive hours late. Use actual Shanghai time on the runner.
     - cron: "23 * * * *"
+    # Additional Shanghai 04:00–14:55 and close checks, staggered in UTC.
+    - cron: "7,41 20-23 * * 0-4"
+    - cron: "7,41 0-4,8-9 * * 1-5"
+    - cron: "17,33,47 5-6 * * 1-5"
+  workflow_run:
+    # Independent wake-ups. Only the clock determines which work is due.
+    workflows:
+      - Publish 09:00 morning report
+      - Publish 16:00 close report
+      - Publish shared watchlist
+      - Ingest Iwencai limit-up data
+      - Ingest Iwencai main board data
+      - Ingest Iwencai dragon tiger data
+      - Enrich company context
+      - Collect and validate all A-share daily bars
+    branches: [dev]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      validate_only:
+        description: Run intraday validation without publishing or delivery
+        type: boolean
+        default: false
 
 permissions:
   actions: write
@@ -14,6 +36,11 @@ concurrency: market-report-clock
 
 jobs:
   dispatch:
+    if: >-
+      github.ref == 'refs/heads/dev' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
@@ -23,30 +50,32 @@ jobs:
     steps:
       - name: Dispatch once per session, retry failed preparation or close
         run: |
+          if [[ "${{ inputs.validate_only }}" == true ]]; then
+            gh workflow run intraday-selection-1450.yml --ref dev -f mode=validate -f skip_delivery=true
+            exit 0
+          fi
+          echo "Checking $(date -Is) via $GITHUB_EVENT_NAME"
           if (( $(date +%u) > 5 )); then exit 0; fi
           now=$((10#$(date +%H%M)))
-          workflow=intraday-selection-1450.yml
-          args=()
-          if (( now >= 400 && now < 1200 )); then
-            mode=prepare
-          elif (( now >= 1315 && now < 1456 )); then
-            mode=report
-          elif (( now >= 1600 )); then
-            mode=close
-            workflow=close-report-1600.yml
-          else
-            echo "Outside report windows"
-            exit 0
-          fi
-          since=$(date -u -d "$(date +%F) 00:00 +0800" +%FT%TZ)
-          if [[ "$mode" == close ]]; then
-            since=$(date -u -d "$(date +%F) 16:00 +0800" +%FT%TZ)
-          else
-            args=(-f mode="$mode" -f skip_delivery=true)
-          fi
-          runs=$(gh run list -w "$workflow" -b dev --created ">=$since" --json displayTitle,status,conclusion)
-          if jq -e --arg mode "$mode" 'any(.[]; ($mode == "close" or .displayTitle == ("Intraday " + $mode)) and (.status != "completed" or .conclusion == "success"))' <<< "$runs"; then
-            echo "$mode already running or completed"
-            exit 0
-          fi
-          gh workflow run "$workflow" --ref dev "${args[@]}"
+          modes=()
+          if (( now >= 400 && now < 1415 )); then modes+=(prepare); fi
+          if (( now >= 1315 && now < 1456 )); then modes+=(report); fi
+          if (( now >= 1600 )); then modes+=(close); fi
+          if (( ${#modes[@]} == 0 )); then echo "Outside report windows"; exit 0; fi
+          for mode in "${modes[@]}"; do
+            workflow=intraday-selection-1450.yml
+            args=()
+            since=$(date -u -d "$(date +%F) 00:00 +0800" +%FT%TZ)
+            if [[ "$mode" == close ]]; then
+              workflow=close-report-1600.yml
+              since=$(date -u -d "$(date +%F) 16:00 +0800" +%FT%TZ)
+            else
+              args=(-f mode="$mode" -f skip_delivery=true)
+            fi
+            runs=$(gh run list -w "$workflow" -b dev -L 100 --created ">=$since" --json displayTitle,status,conclusion)
+            if jq -e --arg mode "$mode" 'any(.[]; ($mode == "close" or .displayTitle == ("Intraday " + $mode)) and (.status != "completed" or .conclusion == "success"))' <<< "$runs"; then
+              echo "$mode already running or completed"
+              continue
+            fi
+            gh workflow run "$workflow" --ref dev "${args[@]}"
+          done
