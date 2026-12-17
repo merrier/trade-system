@@ -1,19 +1,19 @@
 {
-  "id": "intraday-selection-20261211-1796971801031",
+  "id": "intraday-selection-20261217-1797490201013",
   "kind": "intraday-selection",
-  "tradeDate": "20261211",
-  "dataAsOf": "2026-12-11T06:50:01.031Z",
-  "generatedAt": "2026-12-11T06:50:01.031Z",
+  "tradeDate": "20261217",
+  "dataAsOf": "2026-12-17T06:50:01.013Z",
+  "generatedAt": "2026-12-17T06:50:01.013Z",
   "provider": "fuyao",
   "warnings": [
-    "选股任务失败：近30个完整交易日日线尚未补齐或已过期。本次未生成选股结果。"
+    "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。"
   ],
-  "analysis": "选股任务失败：近30个完整交易日日线尚未补齐或已过期。本次未生成选股结果。",
-  "pushMessage": "20261211 沿五日线阴线回调策略\n\n状态：失败\n\n任务检查时间：2026/12/11 14:50:01\n\n选股任务失败：近30个完整交易日日线尚未补齐或已过期。本次未生成选股结果。\n\n选股任务失败：近30个完整交易日日线尚未补齐或已过期。本次未生成选股结果。\n\nhttps://merrier.wang/trade-system/",
+  "analysis": "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。",
+  "pushMessage": "# 20261217 强势股尾盘回踩与止损计划\n\n状态：失败\n\n任务检查时间：2026/12/17 14:50:01\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\nhttps://merrier.wang/trade-system/",
   "payload": {
     "runStatus": "failed",
     "strategy": {
-      "prompt": "沿五日线阴线回调策略：主板股票，非ST，非科创板，非北交所，非创业板，股价大于5元，近5日日均成交额大于3000万，MA5连续3日上行，MA5大于MA10，MA10大于MA20，今日之前最近5个完整交易日收盘价均在各自5日线上方，今日14:50呈阴线回调且最新价仍在5日线上方，距离5日线0%到2%，今日最低价触碰或接近5日线，最低价距离5日线不超过1.5%，盘中若短暂跌破5日线则跌破幅度不超过0.8%且已收回，今日涨幅在-2%到+2.5%，近5日最大涨幅小于15%，近20日最大涨幅小于35%，今日量比0.7到1.8，剔除涨停、跌停、停牌、长上影、放量大阴线和距离5日线过远的股票",
+      "prompt": "强势股尾盘回踩｜强行业缩量前五，另取强行业总榜前二中得分最高的一只非缩量股。次日尾盘破动态五日线超过2%清仓，第五日盈利达10%后以最高收盘回撤15%退出。",
       "compiledDsl": {
         "style": "short_term",
         "markets": [
@@ -69,18 +69,18 @@
           "requireBearishCandle": true,
           "maxMaDistancePct": 2,
           "maxLowMa5DistancePct": 1.5,
-          "maxIntradayBreakMa5Pct": 0.8,
-          "minTodayPctChange": -2,
+          "maxIntradayBreakMa5Pct": 100,
+          "minTodayPctChange": -5,
           "maxTodayPctChange": 2.5,
-          "maxFiveDayRangePct": 15,
-          "maxTwentyDayRangePct": 35,
+          "maxFiveDayRangePct": 40,
+          "maxTwentyDayRangePct": 80,
           "minVolumeRatio": 0.7,
           "maxVolumeRatio": 1.8
         }
       },
       "warnings": [],
       "unsupported": [],
-      "compiledAt": "2026-12-11T06:50:01.031Z",
+      "compiledAt": "2026-12-17T06:50:01.013Z",
       "engine": "local"
     },
     "recommendations": [],
