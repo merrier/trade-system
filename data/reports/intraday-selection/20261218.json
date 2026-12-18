@@ -1,0 +1,91 @@
+{
+  "id": "intraday-selection-20261218-1797576600669",
+  "kind": "intraday-selection",
+  "tradeDate": "20261218",
+  "dataAsOf": "2026-12-18T06:50:00.669Z",
+  "generatedAt": "2026-12-18T06:50:00.669Z",
+  "provider": "fuyao",
+  "warnings": [
+    "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。"
+  ],
+  "analysis": "选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。",
+  "pushMessage": "# 20261218 强势股尾盘回踩与止损计划\n\n状态：失败\n\n任务检查时间：2026/12/18 14:50:00\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\n选股任务失败：未在当日14:50至15:00采样窗口内，未使用盘后数据补造选股报告。本次未生成选股结果。\n\nhttps://merrier.wang/trade-system/",
+  "payload": {
+    "runStatus": "failed",
+    "strategy": {
+      "prompt": "强势股尾盘回踩｜强行业缩量前五，另取强行业总榜前二中得分最高的一只非缩量股。次日尾盘破动态五日线超过2%清仓，第五日盈利达10%后以最高收盘回撤15%退出。",
+      "compiledDsl": {
+        "style": "short_term",
+        "markets": [
+          "main"
+        ],
+        "strategyTemplates": [
+          "ma5_pullback"
+        ],
+        "include": [
+          "沿五日线回调",
+          "MA5连续上行",
+          "回踩五日线",
+          "五日线止损",
+          "均线多头排列",
+          "量能不过热"
+        ],
+        "exclude": [
+          "ST",
+          "科创板",
+          "北交所",
+          "创业板",
+          "股价小于5元",
+          "近5日日均成交额低于3000万",
+          "跌破五日线",
+          "距离五日线过远",
+          "涨停",
+          "跌停",
+          "长上影",
+          "放量大阴线"
+        ],
+        "weights": {
+          "strategyMatch": 44,
+          "limitUpStrength": 0,
+          "dragonTiger": 2,
+          "sectorHeat": 14,
+          "moneyFlow": 12,
+          "liquidity": 12,
+          "riskPenalty": 24
+        },
+        "filters": {
+          "excludeST": true,
+          "excludeSuspended": true,
+          "excludeNewStocksDays": 20,
+          "minTurnoverAmount": 30000000,
+          "sectorTopN": 10,
+          "minPrice": 5,
+          "minFiveDayAvgAmount": 30000000,
+          "requireBullishMaAlignment": true,
+          "requireAboveMa": "ma5_or_ma10",
+          "requireMa5RisingDays": 3,
+          "closeAboveMa5LookbackDays": 5,
+          "minCloseAboveMa5Days": 5,
+          "requireBearishCandle": true,
+          "maxMaDistancePct": 2,
+          "maxLowMa5DistancePct": 1.5,
+          "maxIntradayBreakMa5Pct": 100,
+          "minTodayPctChange": -5,
+          "maxTodayPctChange": 2.5,
+          "maxFiveDayRangePct": 40,
+          "maxTwentyDayRangePct": 80,
+          "minVolumeRatio": 0.7,
+          "maxVolumeRatio": 1.8
+        }
+      },
+      "warnings": [],
+      "unsupported": [],
+      "compiledAt": "2026-12-18T06:50:00.669Z",
+      "engine": "local"
+    },
+    "recommendations": [],
+    "monitorPool": [],
+    "sectorFlowLeaders": [],
+    "factorLegend": {}
+  }
+}
