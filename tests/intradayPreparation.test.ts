@@ -123,3 +123,45 @@ it("rejects the wrong adjustment and never substitutes another stock in a batch"
   expect(new URL(source.mock.calls[1][0]).searchParams.get("thscodes")).toBe("000001.SZ,600000.SH");
   expect(coverage().ready).toBe(false);
 });
+
+it("retries 5002 with backoff then splits persistent failures by stock", async () => {
+  const source = vi.fn(async (url: string) => {
+    const code = new URL(url).searchParams.get("thscodes")!;
+    return Response.json(code.includes(",") ? { code: 5002 } :
+      { code: 0, data: { adjust: "forward", interval: "1d", item: [{ thscode: code, item: rows }] } });
+  });
+  vi.stubGlobal("fetch", source);
+  await prepareIntradayHistory(tradeDate, ["000001", "600000"].map(ticker => ({ ticker, name: ticker, list_date: null })));
+  expect(source).toHaveBeenCalledTimes(6);
+  expect(vi.mocked(delay).mock.calls.slice(1, 4).map(([ms]) => ms)).toEqual([2000, 4000, 8000]);
+  expect(coverage()).toMatchObject({ complete: 2, ready: true });
+});
+
+it("requires dated IPO evidence before excluding a stock without any bars", async () => {
+  const source = vi.fn().mockResolvedValueOnce(Response.json({ code: 0, data: { adjust: "forward", interval: "1d",
+    item: [{ thscode: "603295.SH", item: [] }, { thscode: "600000.SH", item: rows }] } }))
+    .mockResolvedValueOnce(Response.json({ code: 0, data: { item: [{ thscode: "603295.SH", listing_date: null }] } }));
+  vi.stubGlobal("fetch", source);
+  await prepareIntradayHistory(tradeDate, ["603295", "600000"].map(ticker => ({ ticker, name: ticker, list_date: null })));
+  expect(coverage()).toMatchObject({ complete: 1, ready: true, excluded: ["603295:尚未上市"] });
+});
+
+it("refreshes all 30 bars for ranking and rejects unresolved or incomplete adjustments", async () => {
+  const { reconcileHistory } = await import("../src/data/intradaySnapshot.js");
+  const source = vi.fn().mockResolvedValueOnce(batchResponse()).mockResolvedValueOnce(batchResponse(rows.slice(1)))
+    .mockResolvedValueOnce(batchResponse()).mockResolvedValueOnce(batchResponse());
+  vi.stubGlobal("fetch", source);
+  await prepareIntradayHistory(tradeDate, [{ ticker: "600000", name: "A", list_date: null }]);
+  const stored = vi.mocked(fs.writeFile).mock.calls.find(([file]) => String(file).endsWith("600000.json.tmp"))!;
+  const bars = JSON.parse(String(stored[1])).bars;
+  bars[0].close = 9;
+  bars[29].close = 11.15;
+  const previous = new Map([["600000", 11]]);
+  await expect(reconcileHistory(tradeDate, bars, previous)).rejects.toThrow("重取");
+  await expect(reconcileHistory(tradeDate, bars, new Map([["600000", 12]]))).rejects.toThrow("重取");
+  expect(bars[0].close).toBe(9);
+  await reconcileHistory(tradeDate, bars, previous);
+  expect(bars[0].close).toBe(11);
+  expect(bars[29].close).toBe(11);
+  expect(bars).toHaveLength(30);
+});

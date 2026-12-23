@@ -24,7 +24,7 @@ export async function pacedFetch(url: string, headers: Record<string, string> = 
   finally { nextRequestAt = Date.now() + 2000; }
 }
 
-export async function fuyao(endpoint: string, params: Record<string, string>) {
+export async function fuyao(endpoint: string, params: Record<string, string>): Promise<any> {
   const key = process.env.FUYAO_API_KEY;
   if (!key) throw new Error("缺少 FUYAO_API_KEY");
   for (let attempt = 0; attempt <= 3; attempt++) {
@@ -47,6 +47,21 @@ export async function fuyao(endpoint: string, params: Record<string, string>) {
       const retry = /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
       nextRequestAt = Date.now() + Math.max(60_000 * 2 ** attempt, Number.isFinite(retry) ? retry : 0);
       continue;
+    }
+    if (body?.code === 5002 && attempt < 3) {
+      nextRequestAt = Date.now() + 2000 * 2 ** attempt;
+      continue;
+    }
+    if (body?.code === 5002 && endpoint.endsWith("/historical-batch") && params.thscodes?.includes(",")) {
+      const codes = params.thscodes.split(",");
+      const mid = Math.ceil(codes.length / 2);
+      const parts = [];
+      for (const group of [codes.slice(0, mid), codes.slice(mid)]) {
+        const part = await fuyao(endpoint, { ...params, thscodes: group.join(",") });
+        if (part.adjust !== params.adjust || part.interval !== params.interval) throw new Error("拆批复权基准或周期错误");
+        parts.push(...part.item);
+      }
+      return { adjust: params.adjust, interval: params.interval, item: parts };
     }
     if (!response.ok || body?.code !== 0 || !Array.isArray(body.data?.item)) throw new Error(`Fuyao ${endpoint} 请求失败 HTTP ${response.status} code=${body?.code ?? "unknown"} ${params.thscode ?? ""}`);
     return body.data;
@@ -86,6 +101,35 @@ export async function atomicJson(file: string, value: unknown) {
   await fs.rename(`${file}.tmp`, file);
 }
 
+export async function forwardBatch(stocks: MainStock[], dates: string[]) {
+  const endDate = dates.at(-1)!;
+  const stamp = (date: string) => String(Date.parse(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}T00:00:00+08:00`));
+  const batch = stocks.map(stock => ({ stock, thscode: stock.ticker + (stock.ticker.startsWith("6") ? ".SH" : ".SZ") }));
+  const data = await fuyao("/api/a-share/prices/historical-batch", {
+    thscodes: batch.map(s => s.thscode).join(","), interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate)
+  });
+  if (data.adjust !== "forward" || data.interval !== "1d") throw new Error("批量日线复权基准或周期错误");
+  return batch.map(({ stock, thscode }) => {
+    const rows = data.item.find((item: { thscode: string }) => item.thscode === thscode)?.item;
+    if (!Array.isArray(rows)) throw new Error(thscode + " 批量日线未返回");
+    const bars: DailyBar[] = rows.map((row: Record<string, number>): DailyBar => ({
+      code: stock.ticker, name: stock.name, market: "main", tradeDate: currentShanghaiTradeDate(new Date(row.date_ms)),
+      open: row.open_price, high: row.high_price, low: row.low_price, close: row.close_price,
+      volume: row.volume / 100, amount: row.turnover, pctChange: 0, turnoverRate: 0, provider: "fuyao"
+    })).filter((bar: DailyBar) => dates.includes(bar.tradeDate));
+    return bars.sort((a, b) => a.tradeDate.localeCompare(b.tradeDate));
+  });
+}
+
+export async function pendingListing(thscode: string, endDate: string) {
+  for (const status of ["awaiting_listing", "upcoming", "subscribable"]) {
+    const data = await fuyao("/api/a-share/ipo/calendar-list", { market: "sh_sz", status });
+    if (data.item.some((r: { thscode: string; listing_date?: string }) =>
+      r.thscode === thscode && (!r.listing_date || r.listing_date.replaceAll("-", "") > endDate))) return true;
+  }
+  return false;
+}
+
 export async function prepareIntradayHistory(tradeDate: string, catalog?: MainStock[]) {
   const dates = completeTradingWindow(tradeDate);
   const endDate = dates.at(-1)!;
@@ -102,7 +146,6 @@ export async function prepareIntradayHistory(tradeDate: string, catalog?: MainSt
   }
   const coverage = { tradeDate, startDate: dates[0], endDate, total: catalog.length, complete: 0, codes: [] as string[], fetched: 0, excluded: [] as string[], missing: [] as string[], adjustment: "forward", volumeUnit: "lots", ready: false };
   await atomicJson(`${historyRoot}/coverage.json`, coverage);
-  const stamp = (date: string) => String(Date.parse(`${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}T00:00:00+08:00`));
   const pending: { stock: MainStock; thscode: string; file: string; stored: unknown }[] = [];
   for (const stock of catalog) {
     if (/ST|退/.test(stock.name) || (stock.list_date && stock.list_date.replaceAll("-", "") > dates[0])) {
@@ -122,18 +165,13 @@ export async function prepareIntradayHistory(tradeDate: string, catalog?: MainSt
   }
   for (let i = 0; i < pending.length; i += 10) {
     const batch = pending.slice(i, i + 10);
-    const data = await fuyao("/api/a-share/prices/historical-batch", {
-      thscodes: batch.map(s => s.thscode).join(","), interval: "1d", adjust: "forward", start: stamp(dates[0]), end: stamp(endDate)
-    });
-    if (data.adjust !== "forward" || data.interval !== "1d") throw new Error("批量日线复权基准或周期错误");
-    for (const { stock, thscode, file, stored } of batch) {
-      const rows = data.item.find((item: { thscode: string }) => item.thscode === thscode)?.item;
-      if (!Array.isArray(rows)) throw new Error(thscode + " 批量日线未返回");
-      const bars: DailyBar[] = rows.map((row: Record<string, number>): DailyBar => ({
-        code: stock.ticker, name: stock.name, market: "main", tradeDate: currentShanghaiTradeDate(new Date(row.date_ms)),
-        open: row.open_price, high: row.high_price, low: row.low_price, close: row.close_price,
-        volume: row.volume / 100, amount: row.turnover, pctChange: 0, turnoverRate: 0, provider: "fuyao"
-      })).filter((bar: DailyBar) => dates.includes(bar.tradeDate));
+    const histories = await forwardBatch(batch.map(s => s.stock), dates);
+    for (const [index, { stock, thscode, file, stored }] of batch.entries()) {
+      const bars = histories[index];
+      if (!bars.length && !stock.list_date && await pendingListing(thscode, endDate)) {
+        coverage.excluded.push(stock.ticker + ":尚未上市");
+        continue;
+      }
       coverage.fetched++;
       if (!validateHistory(bars, dates)) coverage.missing.push(`${stock.ticker}:日期/OHLC/成交量额不完整，未推定为停牌`);
       else {

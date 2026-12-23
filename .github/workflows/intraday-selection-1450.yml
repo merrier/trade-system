@@ -74,6 +74,19 @@ jobs:
           npm run lint
           npm test
           npm run build
+      - name: Restore today's full history for read-only validation
+        if: steps.plan.outputs.mode == 'validate' && steps.plan.outputs.trading == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: data/intraday-history
+          key: intraday-history-v1-${{ steps.plan.outputs.date }}-${{ github.run_id }}
+          restore-keys: intraday-history-v1-${{ steps.plan.outputs.date }}-
+      - name: Verify preflight against today's original cache without delivery
+        if: steps.plan.outputs.mode == 'validate' && steps.plan.outputs.trading == 'true'
+        run: |
+          if [[ -f data/intraday-history/coverage.json && $(TZ=Asia/Shanghai date +%H%M) > 0930 ]]; then
+            node --import tsx src/jobs/scheduledIntraday.ts --preflight
+          fi
       - name: Check live forward-adjusted history without publishing or saving the sample cache
         if: steps.plan.outputs.mode == 'validate'
         run: |
@@ -112,6 +125,13 @@ jobs:
       - name: Build website
         if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'
         run: npm run build
+      - name: Recheck adjusted history before sampling
+        if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'
+        continue-on-error: true
+        run: |
+          if [[ $(TZ=Asia/Shanghai date +%H%M) < 1450 ]]; then
+            timeout 150s node --import tsx src/jobs/scheduledIntraday.ts --preflight
+          fi
       - name: Generate report and deliver by Feishu webhook
         id: selection
         if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'

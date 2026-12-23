@@ -1,7 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs/promises";
-import { prepareIntradayHistory, readPreparedHistory } from "../data/intradayPreparation.js";
-import { strictIntradaySnapshot, samplingMinutes } from "../data/intradaySnapshot.js";
+import { atomicJson, historyRoot, prepareIntradayHistory, readPreparedHistory } from "../data/intradayPreparation.js";
+import { preflightHistory, strictIntradaySnapshot, samplingMinutes } from "../data/intradaySnapshot.js";
 import { tradingDayDecision } from "../data/tradingCalendar.js";
 import { createMa5PullbackStrategy } from "../core/defaults.js";
 import { leaderMessage, leaderPrompt, leaderStrategy, selectLeaders } from "../core/leaderPullback.js";
@@ -16,6 +16,17 @@ if (!day.isTradingDay) {
 }
 if (process.argv.includes("--prepare")) {
   await prepareIntradayHistory(day.tradeDate);
+  process.exit(0);
+}
+if (process.argv.includes("--preflight")) {
+  const { bars } = await readPreparedHistory(day.tradeDate);
+  const refreshed = await preflightHistory(day.tradeDate, bars);
+  for (const [code, history] of refreshed) {
+    await atomicJson(`${historyRoot}/${code}.json`, {
+      endDate: history.at(-1)!.tradeDate, adjustment: "forward", volumeUnit: "lots", bars: history
+    });
+  }
+  console.log("预检日线", bars.length, "条，已更新", refreshed.size, "只股票", [...refreshed.keys()]);
   process.exit(0);
 }
 const now = new Date().toISOString();
