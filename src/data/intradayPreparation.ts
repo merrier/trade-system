@@ -18,20 +18,22 @@ export function completeTradingWindow(tradeDate: string): string[] {
   return dates;
 }
 
-export async function pacedFetch(url: string, headers: Record<string, string> = {}) {
-  await delay(Math.max(0, nextRequestAt - Date.now()));
-  try { return await fetch(url, { headers, signal: AbortSignal.timeout(20_000) }); }
+export async function pacedFetch(url: string, headers: Record<string, string> = {}, signal?: AbortSignal) {
+  await delay(Math.max(0, nextRequestAt - Date.now()), undefined, { signal });
+  const timeout = AbortSignal.timeout(20_000);
+  try { return await fetch(url, { headers, signal: signal ? AbortSignal.any([signal, timeout]) : timeout }); }
   finally { nextRequestAt = Date.now() + 2000; }
 }
 
-export async function fuyao(endpoint: string, params: Record<string, string>): Promise<any> {
+export async function fuyao(endpoint: string, params: Record<string, string>, signal?: AbortSignal): Promise<any> {
   const key = process.env.FUYAO_API_KEY;
   if (!key) throw new Error("缺少 FUYAO_API_KEY");
   for (let attempt = 0; attempt <= 3; attempt++) {
     let response: Response;
     try {
-      response = await pacedFetch(`https://fuyao.aicubes.cn${endpoint}?${new URLSearchParams(params)}`, { "X-api-key": key });
+      response = await pacedFetch(`https://fuyao.aicubes.cn${endpoint}?${new URLSearchParams(params)}`, { "X-api-key": key }, signal);
     } catch {
+      signal?.throwIfAborted();
       if (attempt === 3) throw new Error(`Fuyao ${endpoint} 连接失败，重试3次仍失败，停止本轮并保留补齐进度`);
       nextRequestAt = Date.now() + 2000 * 2 ** attempt;
       continue;
@@ -57,7 +59,7 @@ export async function fuyao(endpoint: string, params: Record<string, string>): P
       const mid = Math.ceil(codes.length / 2);
       const parts = [];
       for (const group of [codes.slice(0, mid), codes.slice(mid)]) {
-        const part = await fuyao(endpoint, { ...params, thscodes: group.join(",") });
+        const part = await fuyao(endpoint, { ...params, thscodes: group.join(",") }, signal);
         if (part.adjust !== params.adjust || part.interval !== params.interval) throw new Error("拆批复权基准或周期错误");
         parts.push(...part.item);
       }

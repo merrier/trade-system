@@ -137,9 +137,9 @@ jobs:
         if: steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode == 'report'
         continue-on-error: true
         run: |
-          target=$(TZ=Asia/Shanghai date -d 'today 14:50' +%s)
+          target=$(TZ=Asia/Shanghai date -d 'today 14:50:10' +%s)
           wait=$((target - $(date +%s)))
-          if (( wait > 0 && wait <= 300 )); then sleep "$wait"; fi
+          if (( wait > 0 && wait <= 310 )); then sleep "$wait"; fi
           node --import tsx src/jobs/scheduledIntraday.ts
       - uses: actions/upload-artifact@v4
         if: always() && steps.plan.outputs.trading == 'true' && steps.plan.outputs.mode != 'validate'

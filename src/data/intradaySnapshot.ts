@@ -51,14 +51,39 @@ export async function preflightHistory(day: string, bars: DailyBar[]) {
 
 export async function strictIntradaySnapshot(tradeDate: string, bars: DailyBar[], excluded = new Set<string>()): Promise<MarketDataset> {
   samplingMinutes(new Date(), tradeDate);
+  const start = Date.parse(tradeDate.replace(/^(....)(..)(..)$/, "$1-$2-$3T14:50:00+08:00"));
+  const wait = start + 10_000 - Date.now();
+  if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
   const catalog = await mainStockCatalog();
+  samplingMinutes(new Date(), tradeDate);
+  const deadline = Math.min(Date.now() + 60_000, start + 600_000);
+  const signal = AbortSignal.timeout(Math.max(0, deadline - Date.now()));
+  const timeout = new Error("实时快照等待超时，停止选股");
   const quotes = new Map<string, Record<string, number | string>>();
-  let earliest = Date.now();
+  let earliest = Infinity;
   for (let offset = 0; offset < 100000; offset += 10000) {
-    const page = await fuyao("/api/a-share/prices/snapshot", { limit: "10000", offset: String(offset) });
+    let page;
+    for (let attempt = 1; ; attempt++) {
+      if (Date.now() >= deadline) throw timeout;
+      try {
+        page = await fuyao("/api/a-share/prices/snapshot", { limit: "10000", offset: String(offset) }, signal);
+      } catch (error) {
+        if (signal.aborted) throw timeout;
+        throw error;
+      }
+      const now = Date.now();
+      const stamp = new Date(page.timestamp);
+      if (!Number.isFinite(page.timestamp) || !Number.isFinite(stamp.getTime())) throw new Error("行情时间戳无效");
+      console.log(JSON.stringify({ event: "intraday-snapshot", offset, attempt, serverTime: new Date(now).toISOString(),
+        quoteTime: stamp.toISOString(), lagSeconds: (now - page.timestamp) / 1000 }));
+      if (now >= deadline) throw timeout;
+      if (page.timestamp >= start || currentShanghaiTradeDate(stamp) !== tradeDate) break;
+      if (now + 3000 >= deadline) throw timeout;
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
     samplingMinutes(new Date(page.timestamp), tradeDate);
     if (Math.abs(Date.now() - page.timestamp) > 120_000) throw new Error("实时行情时间戳超过2分钟，停止选股");
-    earliest = Math.min(earliest, page.timestamp);
+    earliest = Math.min(earliest, page.timestamp, Date.now());
     for (const item of page.item) quotes.set(item.ticker, item);
     if (offset + page.item.length >= page.total) break;
     if (!page.item.length || offset >= 90000) throw new Error("行情分页不完整");

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { completeTradingWindow, validateHistory } from "../src/data/intradayPreparation.js";
 import * as preparation from "../src/data/intradayPreparation.js";
 import { strictIntradaySnapshot, measuredVolumeRatio, samplingMinutes } from "../src/data/intradaySnapshot.js";
@@ -51,4 +51,51 @@ it("uses dated Fuyao snapshots and rejects missing quotes without a cached fallb
     vi.restoreAllMocks();
     vi.useRealTimers();
   }
+});
+
+describe("snapshot publication lag", () => {
+  const day = "20261224";
+  const at = (time: string) => Date.parse("2026-12-24T" + time + "+08:00");
+  const quote = { ticker: "600000", prev_price: 11, last_price: 11, open_price: 11, high_price: 11, low_price: 11, volume: 10000, turnover: 110000 };
+  const page = (time: string) => ({ timestamp: at(time), total: 1, item: [quote] });
+  const bars: DailyBar[] = completeTradingWindow(day).map(tradeDate => ({
+    code: quote.ticker, name: "A", market: "main", tradeDate, open: 11, close: 11, low: 11, high: 11, volume: 100,
+    amount: 110000, turnoverRate: 0, pctChange: 0, provider: "fuyao"
+  }));
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(at("14:50:00"));
+    vi.spyOn(preparation, "mainStockCatalog").mockResolvedValue([{ ticker: quote.ticker, name: "A", list_date: null }]);
+  });
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  it("waits until :10 then discards an early quote and polls again after three seconds", async () => {
+    const source = vi.spyOn(preparation, "fuyao").mockResolvedValueOnce(page("14:49:59")).mockResolvedValueOnce(page("14:50:11"));
+    const result = strictIntradaySnapshot(day, bars);
+    await vi.advanceTimersByTimeAsync(9999);
+    expect(source).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(source).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await result).dataAsOf).toBe(new Date(at("14:50:11")).toISOString());
+    expect(source).toHaveBeenCalledTimes(2);
+  });
+
+  it("bounds early snapshots to one minute without falling back", async () => {
+    vi.setSystemTime(at("14:50:10"));
+    const source = vi.spyOn(preparation, "fuyao").mockResolvedValue(page("14:49:59"));
+    const rejected = expect(strictIntradaySnapshot(day, bars)).rejects.toThrow("超时");
+    await vi.advanceTimersByTimeAsync(60000);
+    await rejected;
+    expect(source.mock.calls.length).toBeLessThanOrEqual(21);
+    expect(source.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("rejects stale in-window data and never retries past close", async () => {
+    vi.setSystemTime(at("14:59:59"));
+    const source = vi.spyOn(preparation, "fuyao").mockResolvedValueOnce(page("14:50:10")).mockResolvedValueOnce(page("14:49:59"));
+    await expect(strictIntradaySnapshot(day, bars)).rejects.toThrow("超过2分钟");
+    await expect(strictIntradaySnapshot(day, bars)).rejects.toThrow("超时");
+    expect(source).toHaveBeenCalledTimes(2);
+  });
 });
