@@ -1,7 +1,7 @@
 {
   "source": "iwencai",
   "query": "今日A股涨停股票 股票代码 股票简称 最新价 最新涨跌幅 涨停原因 连续涨停天数 首次涨停时间 最终涨停时间 涨停封单额 涨停封单量 涨停开板次数 所属同花顺行业",
-  "fetchedAt": "2026-12-23T16:02:21.857Z",
+  "fetchedAt": "2026-12-24T15:57:20.522Z",
   "codeCount": 0,
   "rows": [],
   "pages": [
@@ -9,7 +9,7 @@
       "page": "1",
       "returnedCount": 0,
       "hasMore": false,
-      "traceId": "02b628c3f7790ae70d7fa5993598788ae08e2fcbde6e0ebf215e143cf53867d1"
+      "traceId": "7384c8b9b886ed5d6b2dd9a49c8b3c409749b29c9c42d65c09840af14a82398f"
     }
   ]
 }
