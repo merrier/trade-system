@@ -1,0 +1,268 @@
+{
+  "id": "intraday-selection-20261225-1798181410226",
+  "kind": "intraday-selection",
+  "tradeDate": "20261225",
+  "dataAsOf": "2026-12-25T06:50:12.000Z",
+  "generatedAt": "2026-12-25T06:50:10.226Z",
+  "provider": "fuyao",
+  "warnings": [
+    "量比由实际累计成交量÷近5日平均成交量÷当日已交易分钟占比计算；行业资金与龙虎榜数据未参与排序。",
+    "历史准备排除 162 只 ST、退市标记或不足 30 个完整交易日的股票。",
+    "行业归属截至 20260731，7 只缺少分类，仅参与主板均值。"
+  ],
+  "analysis": "强势回踩主选 4 只，补充 0 只。原五日线策略仅作对照，前五与新名单重合 3 只（九洲药业、锦江航运、浙江自然）。",
+  "pushMessage": "# 20261225 强势股尾盘回踩与止损计划\n\n状态：已完成\n\n实际采样时间：2026/12/25 14:50:12\n\n强势回踩主选 4 只，补充 0 只。原五日线策略仅作对照，前五与新名单重合 3 只（九洲药业、锦江航运、浙江自然）。\n\n按尾盘买入制定计划，买入日为第0日。参考价暂用采样价代替今日收盘和买价。次日用前4日正式收盘和14:50现价重算MA5，以实际条件为准。次日和第5日的尾盘卖出信号按14:51执行。\n\n第5日按实际买入价计算含分红送转的费前收益。达标则继续持有，从当日收盘起按买入以来最高收盘总价值计算回撤。遇停牌或跌停无法成交时顺延。\n\n1. XD广汇能（600256）｜现价 8.09 元｜70.08 分\n主选·缩量｜B07石油和天然气开采业 同业 0.22%，主板 -2.39%｜量比 0.910\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 7.85 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 8.90 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n2. 九洲药业（603456）｜现价 16.77 元｜64.73 分\n主选·缩量｜C27医药制造业 同业 -1.73%，主板 -2.39%｜量比 0.718\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 16.26 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 18.45 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n3. 锦江航运（601083）｜现价 15.62 元｜64.03 分\n主选·缩量｜G55水上运输业 同业 0.44%，主板 -2.39%｜量比 0.718\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 15.13 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 17.19 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n4. 浙江自然（605080）｜现价 24.44 元｜64.01 分\n主选·缩量｜C17纺织业 同业 -2.28%，主板 -2.39%｜量比 0.954\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 23.66 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 26.89 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n量比由实际累计成交量÷近5日平均成交量÷当日已交易分钟占比计算；行业资金与龙虎榜数据未参与排序。\n\n历史准备排除 162 只 ST、退市标记或不足 30 个完整交易日的股票。\n\n行业归属截至 20260731，7 只缺少分类，仅参与主板均值。\n\nhttps://merrier.wang/trade-system/",
+  "payload": {
+    "runStatus": "success",
+    "strategy": {
+      "prompt": "强势股尾盘回踩｜强行业缩量前五，另取强行业总榜前二中得分最高的一只非缩量股。次日尾盘破动态五日线超过2%清仓，第五日盈利达10%后以最高收盘回撤15%退出。",
+      "compiledDsl": {
+        "style": "short_term",
+        "markets": [
+          "main"
+        ],
+        "strategyTemplates": [
+          "ma5_pullback"
+        ],
+        "include": [
+          "沿五日线回调",
+          "MA5连续上行",
+          "回踩五日线",
+          "五日线止损",
+          "均线多头排列",
+          "量能不过热"
+        ],
+        "exclude": [
+          "ST",
+          "科创板",
+          "北交所",
+          "创业板",
+          "股价小于5元",
+          "近5日日均成交额低于3000万",
+          "跌破五日线",
+          "距离五日线过远",
+          "涨停",
+          "跌停",
+          "长上影",
+          "放量大阴线"
+        ],
+        "weights": {
+          "strategyMatch": 44,
+          "limitUpStrength": 0,
+          "dragonTiger": 2,
+          "sectorHeat": 14,
+          "moneyFlow": 12,
+          "liquidity": 12,
+          "riskPenalty": 24
+        },
+        "filters": {
+          "excludeST": true,
+          "excludeSuspended": true,
+          "excludeNewStocksDays": 20,
+          "minTurnoverAmount": 30000000,
+          "sectorTopN": 10,
+          "minPrice": 5,
+          "minFiveDayAvgAmount": 30000000,
+          "requireBullishMaAlignment": true,
+          "requireAboveMa": "ma5_or_ma10",
+          "requireMa5RisingDays": 3,
+          "closeAboveMa5LookbackDays": 5,
+          "minCloseAboveMa5Days": 5,
+          "requireBearishCandle": true,
+          "maxMaDistancePct": 2,
+          "maxLowMa5DistancePct": 1.5,
+          "maxIntradayBreakMa5Pct": 100,
+          "minTodayPctChange": -5,
+          "maxTodayPctChange": 2.5,
+          "maxFiveDayRangePct": 40,
+          "maxTwentyDayRangePct": 80,
+          "minVolumeRatio": 0.7,
+          "maxVolumeRatio": 1.8
+        }
+      },
+      "warnings": [],
+      "unsupported": [],
+      "compiledAt": "2026-12-25T06:50:10.226Z",
+      "engine": "local"
+    },
+    "recommendations": [
+      {
+        "rank": 1,
+        "code": "600256",
+        "name": "XD广汇能",
+        "market": "main",
+        "score": 70.08,
+        "confidence": 46,
+        "reasons": [
+          "主选·缩量｜B07石油和天然气开采业 同业 0.22%，主板 -2.39%｜量比 0.910",
+          "MA5连续3日上行，MA5 7.98 > MA10 7.73 > MA20 7.18；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 8.09 距5日线 1.35%，最低价距5日线 0.1%；涨幅 -0.61%，量比 0.91，近5日日均成交额 10.17 亿",
+          "近5日最大振幅 8.76%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 7.85 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 8.90 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 44.74,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 1.35,
+          "lowMa5DistancePct": 0.1,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -0.61,
+          "volumeRatio": 0.91,
+          "fiveDayRangePct": 8.76,
+          "twentyDayRangePct": 36.17,
+          "fiveDayAvgAmount": 1017332530.66,
+          "signalPrice": 8.09,
+          "nextStopEstimate": 7.85,
+          "sectorPct": 0.21893739893403263,
+          "marketPct": -2.388936090942361
+        },
+        "dataAsOf": "2026-12-25T06:50:12.000Z"
+      },
+      {
+        "rank": 2,
+        "code": "603456",
+        "name": "九洲药业",
+        "market": "main",
+        "score": 64.73,
+        "confidence": 46,
+        "reasons": [
+          "主选·缩量｜C27医药制造业 同业 -1.73%，主板 -2.39%｜量比 0.718",
+          "MA5连续3日上行，MA5 16.61 > MA10 16.29 > MA20 15.96；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 16.77 距5日线 0.94%，最低价距5日线 0.7%；涨幅 -0.95%，量比 0.72，近5日日均成交额 2.52 亿",
+          "近5日最大振幅 8.34%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 16.26 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 18.45 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 7.26,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 0.94,
+          "lowMa5DistancePct": 0.7,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -0.95,
+          "volumeRatio": 0.72,
+          "fiveDayRangePct": 8.34,
+          "twentyDayRangePct": 12.06,
+          "fiveDayAvgAmount": 251575003.66,
+          "signalPrice": 16.77,
+          "nextStopEstimate": 16.26,
+          "sectorPct": -1.7347315071715261,
+          "marketPct": -2.388826946332494
+        },
+        "dataAsOf": "2026-12-25T06:50:12.000Z"
+      },
+      {
+        "rank": 3,
+        "code": "601083",
+        "name": "锦江航运",
+        "market": "main",
+        "score": 64.03,
+        "confidence": 46,
+        "reasons": [
+          "主选·缩量｜G55水上运输业 同业 0.44%，主板 -2.39%｜量比 0.718",
+          "MA5连续3日上行，MA5 15.47 > MA10 15.22 > MA20 14.75；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 15.62 距5日线 1%，最低价距5日线 -0.17%；涨幅 -0.19%，量比 0.72，近5日日均成交额 1.04 亿",
+          "近5日最大振幅 5.96%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 15.13 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 17.19 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟",
+          "盘中曾短暂跌破5日线，需确认收回力度"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 2.38,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 1,
+          "lowMa5DistancePct": -0.17,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -0.19,
+          "volumeRatio": 0.72,
+          "fiveDayRangePct": 5.96,
+          "twentyDayRangePct": 19.2,
+          "fiveDayAvgAmount": 104329098.82,
+          "signalPrice": 15.62,
+          "nextStopEstimate": 15.13,
+          "sectorPct": 0.4431860538869211,
+          "marketPct": -2.389075502794395
+        },
+        "dataAsOf": "2026-12-25T06:50:12.000Z"
+      },
+      {
+        "rank": 4,
+        "code": "605080",
+        "name": "浙江自然",
+        "market": "main",
+        "score": 64.01,
+        "confidence": 46,
+        "reasons": [
+          "主选·缩量｜C17纺织业 同业 -2.28%，主板 -2.39%｜量比 0.954",
+          "MA5连续3日上行，MA5 24.15 > MA10 23.18 > MA20 22.09；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 24.44 距5日线 1.19%，最低价距5日线 -0.26%；涨幅 -1.53%，量比 0.95，近5日日均成交额 0.8 亿",
+          "近5日最大振幅 10.2%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 23.66 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 26.89 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟",
+          "盘中曾短暂跌破5日线，需确认收回力度"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 2.22,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 1.19,
+          "lowMa5DistancePct": -0.26,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -1.53,
+          "volumeRatio": 0.95,
+          "fiveDayRangePct": 10.2,
+          "twentyDayRangePct": 26.72,
+          "fiveDayAvgAmount": 79976289.62,
+          "signalPrice": 24.44,
+          "nextStopEstimate": 23.66,
+          "sectorPct": -2.277840105180564,
+          "marketPct": -2.388633625500592
+        },
+        "dataAsOf": "2026-12-25T06:50:12.000Z"
+      }
+    ],
+    "monitorPool": [],
+    "sectorFlowLeaders": [],
+    "factorLegend": {}
+  }
+}
