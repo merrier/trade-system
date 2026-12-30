@@ -1,0 +1,181 @@
+{
+  "id": "intraday-selection-20261230-1798613410427",
+  "kind": "intraday-selection",
+  "tradeDate": "20261230",
+  "dataAsOf": "2026-12-30T06:50:11.000Z",
+  "generatedAt": "2026-12-30T06:50:10.427Z",
+  "provider": "fuyao",
+  "warnings": [
+    "量比由实际累计成交量÷近5日平均成交量÷当日已交易分钟占比计算；行业资金与龙虎榜数据未参与排序。",
+    "历史准备排除 161 只 ST、退市标记或不足 30 个完整交易日的股票。",
+    "行业归属截至 20260731，7 只缺少分类，仅参与主板均值。"
+  ],
+  "analysis": "强势回踩主选 1 只，补充 1 只。原五日线策略仅作对照，前五与新名单重合 1 只（粤高速Ａ）。",
+  "pushMessage": "# 20261230 强势股尾盘回踩与止损计划\n\n状态：已完成\n\n实际采样时间：2026/12/30 14:50:11\n\n强势回踩主选 1 只，补充 1 只。原五日线策略仅作对照，前五与新名单重合 1 只（粤高速Ａ）。\n\n按尾盘买入制定计划，买入日为第0日。参考价暂用采样价代替今日收盘和买价。次日用前4日正式收盘和14:50现价重算MA5，以实际条件为准。次日和第5日的尾盘卖出信号按14:51执行。\n\n第5日按实际买入价计算含分红送转的费前收益。达标则继续持有，从当日收盘起按买入以来最高收盘总价值计算回撤。遇停牌或跌停无法成交时顺延。\n\n1. 粤高速Ａ（000429）｜现价 14.49 元｜64.21 分\n补充·非缩量｜G54道路运输业 同业 -0.61%，主板 -1.15%｜量比 1.265\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 14.09 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 15.94 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n2. 麦加芯彩（603062）｜现价 34.98 元｜63.75 分\n主选·缩量｜C26化学原料和化学制品制造业 同业 -0.68%，主板 -1.15%｜量比 0.707\n次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 34.01 元），盘中触碰忽略。\n第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 38.48 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。\n\n量比由实际累计成交量÷近5日平均成交量÷当日已交易分钟占比计算；行业资金与龙虎榜数据未参与排序。\n\n历史准备排除 161 只 ST、退市标记或不足 30 个完整交易日的股票。\n\n行业归属截至 20260731，7 只缺少分类，仅参与主板均值。\n\nhttps://merrier.wang/trade-system/",
+  "payload": {
+    "runStatus": "success",
+    "strategy": {
+      "prompt": "强势股尾盘回踩｜强行业缩量前五，另取强行业总榜前二中得分最高的一只非缩量股。次日尾盘破动态五日线超过2%清仓，第五日盈利达10%后以最高收盘回撤15%退出。",
+      "compiledDsl": {
+        "style": "short_term",
+        "markets": [
+          "main"
+        ],
+        "strategyTemplates": [
+          "ma5_pullback"
+        ],
+        "include": [
+          "沿五日线回调",
+          "MA5连续上行",
+          "回踩五日线",
+          "五日线止损",
+          "均线多头排列",
+          "量能不过热"
+        ],
+        "exclude": [
+          "ST",
+          "科创板",
+          "北交所",
+          "创业板",
+          "股价小于5元",
+          "近5日日均成交额低于3000万",
+          "跌破五日线",
+          "距离五日线过远",
+          "涨停",
+          "跌停",
+          "长上影",
+          "放量大阴线"
+        ],
+        "weights": {
+          "strategyMatch": 44,
+          "limitUpStrength": 0,
+          "dragonTiger": 2,
+          "sectorHeat": 14,
+          "moneyFlow": 12,
+          "liquidity": 12,
+          "riskPenalty": 24
+        },
+        "filters": {
+          "excludeST": true,
+          "excludeSuspended": true,
+          "excludeNewStocksDays": 20,
+          "minTurnoverAmount": 30000000,
+          "sectorTopN": 10,
+          "minPrice": 5,
+          "minFiveDayAvgAmount": 30000000,
+          "requireBullishMaAlignment": true,
+          "requireAboveMa": "ma5_or_ma10",
+          "requireMa5RisingDays": 3,
+          "closeAboveMa5LookbackDays": 5,
+          "minCloseAboveMa5Days": 5,
+          "requireBearishCandle": true,
+          "maxMaDistancePct": 2,
+          "maxLowMa5DistancePct": 1.5,
+          "maxIntradayBreakMa5Pct": 100,
+          "minTodayPctChange": -5,
+          "maxTodayPctChange": 2.5,
+          "maxFiveDayRangePct": 40,
+          "maxTwentyDayRangePct": 80,
+          "minVolumeRatio": 0.7,
+          "maxVolumeRatio": 1.8
+        }
+      },
+      "warnings": [],
+      "unsupported": [],
+      "compiledAt": "2026-12-30T06:50:10.427Z",
+      "engine": "local"
+    },
+    "recommendations": [
+      {
+        "rank": 1,
+        "code": "000429",
+        "name": "粤高速Ａ",
+        "market": "main",
+        "score": 64.21,
+        "confidence": 46,
+        "reasons": [
+          "补充·非缩量｜G54道路运输业 同业 -0.61%，主板 -1.15%｜量比 1.265",
+          "MA5连续3日上行，MA5 14.39 > MA10 14.19 > MA20 14.11；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 14.49 距5日线 0.69%，最低价距5日线 0.14%；涨幅 -0.07%，量比 1.27，近5日日均成交额 0.91 亿",
+          "近5日最大振幅 4.21%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 14.09 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 15.94 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 3.67,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 0.69,
+          "lowMa5DistancePct": 0.14,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -0.07,
+          "volumeRatio": 1.27,
+          "fiveDayRangePct": 4.21,
+          "twentyDayRangePct": 6.96,
+          "fiveDayAvgAmount": 90777741.28,
+          "signalPrice": 14.49,
+          "nextStopEstimate": 14.09,
+          "sectorPct": -0.6063805639719384,
+          "marketPct": -1.1547352736795702
+        },
+        "dataAsOf": "2026-12-30T06:50:11.000Z"
+      },
+      {
+        "rank": 2,
+        "code": "603062",
+        "name": "麦加芯彩",
+        "market": "main",
+        "score": 63.75,
+        "confidence": 46,
+        "reasons": [
+          "主选·缩量｜C26化学原料和化学制品制造业 同业 -0.68%，主板 -1.15%｜量比 0.707",
+          "MA5连续3日上行，MA5 34.54 > MA10 32.4 > MA20 30.9；前5个完整交易日均收在5日线上方",
+          "今日14:50呈阴线回调，最新价 34.98 距5日线 1.27%，最低价距5日线 -0.98%；涨幅 -1.19%，量比 0.71，近5日日均成交额 0.6 亿",
+          "近5日最大振幅 18.42%"
+        ],
+        "risks": [
+          "次日止损｜14:50 低于动态 MA5 × 98% 才全卖（按当前价估算 ≤ 34.01 元），盘中触碰忽略。",
+          "第5日去留｜14:50 收益不足10%全卖（按现价估算达标价 38.48 元）。达标后从最高收盘回撤≥15%，下个可卖开盘清仓。",
+          "盘中推荐为参考结果，免费源可能延迟",
+          "盘中曾短暂跌破5日线，需确认收回力度"
+        ],
+        "factors": {
+          "strategyMatch": 100,
+          "limitUpStrength": 0,
+          "dragonTiger": 30,
+          "sectorHeat": 35,
+          "moneyFlow": 33.33,
+          "liquidity": 0.43,
+          "riskPenalty": 0,
+          "ma5PullbackMatch": 100,
+          "ma5DistancePct": 1.27,
+          "lowMa5DistancePct": -0.98,
+          "closeAboveMa5Days": 5,
+          "ma5RisingDays": 3,
+          "todayPctChange": -1.19,
+          "volumeRatio": 0.71,
+          "fiveDayRangePct": 18.42,
+          "twentyDayRangePct": 29.53,
+          "fiveDayAvgAmount": 59776769.56,
+          "signalPrice": 34.98,
+          "nextStopEstimate": 34.01,
+          "sectorPct": -0.6765126540450079,
+          "marketPct": -1.1543667132703603
+        },
+        "dataAsOf": "2026-12-30T06:50:11.000Z"
+      }
+    ],
+    "monitorPool": [],
+    "sectorFlowLeaders": [],
+    "factorLegend": {}
+  }
+}
